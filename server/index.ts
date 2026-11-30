@@ -7,11 +7,11 @@ import { handleSitemapRequest } from './sitemap';
 
 // Env (bindings and secrets) is generated from wrangler.jsonc: npm run cf-typegen.
 type WorkerHandler = {
-  fetch: (request: Request, env: Env) => Promise<Response>;
+  fetch: (request: Request, env: Env, ctx?: ExecutionContext) => Promise<Response>;
 };
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
 
     if (url.pathname === CONTACT_API_PATH) {
@@ -31,6 +31,6 @@ export default {
       return new Response('Not Found', { status: 404 });
     }
 
-    return handlePageRequest(request, env, url);
+    return handlePageRequest(request, env, url, ctx);
   },
 } satisfies WorkerHandler;

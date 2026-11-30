@@ -18,9 +18,17 @@ import {
 } from '../src/seoMetadata';
 import type { AppLanguage } from '../src/settings';
 
+import { BUILD_ID } from './buildId';
 import { render } from './entry-server';
 
 const IS_DEV = import.meta.env.DEV;
+
+/**
+ * How long a rendered page is kept in the cache of the Cloudflare location: rendering is the
+ * Worker's heaviest work and stays within its CPU limit only most of the time. Its key changes with
+ * the build and the day (see getPageCacheKey), so a page is never older than either.
+ */
+const PAGE_CACHE_TTL_SECONDS = 24 * 60 * 60;
 
 /**
  * A request for a page: GET or HEAD of a path without a file extension, whatever the Accept
@@ -152,14 +160,67 @@ async function serveSsrPage(request: Request, env: Env, url: URL) {
   headers.set('content-type', 'text/html; charset=utf-8');
   headers.set('cache-control', 'no-cache');
 
-  return new Response(request.method === 'HEAD' ? null : html, {
+  return new Response(html, {
     headers,
     // A URL that is not a page renders the 404 page (see App.tsx) with a real 404 status.
     status: isLocalizedPagePath(url.pathname) ? 200 : 404,
   });
 }
 
-export async function handlePageRequest(request: Request, env: Env, url: URL) {
+/**
+ * The cached copy of a page: by its path, the build (new markup) and the day (the dates some pages
+ * show). Pages with a query are not cached: a meeting, a converted time, a planner state.
+ */
+function getPageCacheKey(url: URL) {
+  const key = new URL(url.pathname, url);
+
+  key.searchParams.set('build', BUILD_ID);
+  key.searchParams.set('day', new Date().toISOString().slice(0, 10));
+
+  return new Request(key);
+}
+
+/** The response as the browser gets it: checked again on every visit, whatever the cache holds. */
+function toPageResponse(response: Response, cacheStatus: 'hit' | 'miss' | 'bypass') {
+  const headers = new Headers(response.headers);
+
+  headers.set('cache-control', 'no-cache');
+  headers.set('x-page-cache', cacheStatus);
+
+  return new Response(response.body, {
+    headers,
+    status: response.status,
+  });
+}
+
+/** A page from the cache when it is there, rendered and kept for the next visitor when it is not. */
+async function servePage(request: Request, env: Env, url: URL, ctx?: ExecutionContext) {
+  // Without Cloudflare's cache (tests), a page with a query, or one without its language in the path.
+  if (typeof caches === 'undefined' || !ctx || url.search || !getLanguageFromPathname(url.pathname)) {
+    return toPageResponse(await serveSsrPage(request, env, url), 'bypass');
+  }
+
+  const cache = caches.default;
+  const key = getPageCacheKey(url);
+  const cached = await cache.match(key);
+
+  if (cached) {
+    return toPageResponse(cached, 'hit');
+  }
+
+  const response = await serveSsrPage(request, env, url);
+
+  if (response.status === 200) {
+    const copy = new Response(response.clone().body, response);
+
+    copy.headers.set('cache-control', `public, max-age=${PAGE_CACHE_TTL_SECONDS}`);
+    ctx.waitUntil(cache.put(key, copy));
+  }
+
+  return toPageResponse(response, 'miss');
+}
+
+export async function handlePageRequest(request: Request, env: Env, url: URL, ctx?: ExecutionContext) {
   const redirectResponse = getRedirectResponse(request, url);
 
   if (redirectResponse) {
@@ -172,7 +233,9 @@ export async function handlePageRequest(request: Request, env: Env, url: URL) {
   }
 
   if (isPageRequest(request, url)) {
-    return serveSsrPage(request, env, url);
+    const response = await servePage(request, env, url, ctx);
+
+    return request.method === 'HEAD' ? new Response(null, response) : response;
   }
 
   return env.ASSETS.fetch(request);

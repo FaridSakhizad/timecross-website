@@ -31,6 +31,16 @@ interface Request {
   };
 }
 
+/** The Worker's context: work that may finish after the response is sent. */
+interface ExecutionContext {
+  waitUntil(promise: Promise<unknown>): void;
+}
+
+/** Cloudflare's cache of the location that runs the Worker: `caches.default`. */
+interface CacheStorage {
+  readonly default: Cache;
+}
+
 /** `assets` binding. */
 interface Fetcher {
   fetch(request: Request): Promise<Response>;

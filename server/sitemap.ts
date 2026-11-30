@@ -4,6 +4,8 @@ import { getCanonicalLanguagePath } from '../src/i18n/languageRouting';
 import { PAGES, PAGE_IDS, getPagePaths } from '../src/routes';
 import { APP_LANGUAGES } from '../src/settings';
 
+import { BUILD_ID } from './buildId';
+
 export function getSitemapUrls() {
   const pagePaths = PAGE_IDS
     .filter((pageId) => PAGES[pageId].isIndexed)
@@ -14,9 +16,7 @@ export function getSitemapUrls() {
   ));
 }
 
-/** Which build made the sitemap, for people checking a deploy; search engines ignore it. */
-const BUILD_ID = import.meta.env.VITE_BUILD_ID ?? 'dev';
-
+// The build in a comment, for people checking a deploy; search engines ignore it.
 export function handleSitemapRequest() {
   const urls = getSitemapUrls().map((url) => `  <url><loc>${url}</loc></url>`);
   const xml = [

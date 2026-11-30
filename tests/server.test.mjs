@@ -221,3 +221,60 @@ test('a failed template fetch is passed through', async () => {
 
   assert.equal(response.status, 500);
 });
+
+test('a rendered page is kept in the Cloudflare cache and served from it until the build or the day changes', async () => {
+  const stored = new Map();
+  const waiting = [];
+  const ctx = { waitUntil: (promise) => waiting.push(promise) };
+
+  globalThis.caches = {
+    default: {
+      async match(key) {
+        return stored.get(key.url)?.clone();
+      },
+      async put(key, response) {
+        stored.set(key.url, response);
+      },
+    },
+  };
+
+  try {
+    const page = (path, method = 'GET') => {
+      const env = createEnv();
+      const response = worker.fetch(new Request(`${SITE}${path}`, { method, headers: { accept: 'text/html' } }), env, ctx);
+
+      return response.then((result) => ({ result, env }));
+    };
+
+    const first = await page('/en/24-hour-clock');
+
+    await Promise.all(waiting);
+
+    const second = await page('/en/24-hour-clock');
+    const [key] = stored.keys();
+
+    assert.equal(first.result.headers.get('x-page-cache'), 'miss');
+    assert.equal(second.result.headers.get('x-page-cache'), 'hit');
+    assert.equal(await second.result.text(), await first.result.text());
+    // Served from the cache, the page is not rendered: not even the template is fetched.
+    assert.equal(second.env.requests.length, 0);
+    // The browser still checks again on every visit.
+    assert.equal(second.result.headers.get('cache-control'), 'no-cache');
+    assert.equal(stored.get(key).headers.get('cache-control'), 'public, max-age=86400');
+    assert.equal(new URL(key).searchParams.get('build'), 'dev');
+    assert.equal(new URL(key).searchParams.get('day'), new Date().toISOString().slice(0, 10));
+
+    const head = await page('/en/24-hour-clock', 'HEAD');
+
+    assert.equal(head.result.headers.get('x-page-cache'), 'hit');
+    assert.equal(await head.result.text(), '');
+
+    // A query, or a URL that is not a page: rendered every time, never kept.
+    assert.equal((await page('/en/meeting-time-planner?e=ldrk.o&c=london')).result.headers.get('x-page-cache'), 'bypass');
+    await page('/en/no-such-page');
+    await Promise.all(waiting);
+    assert.equal(stored.size, 1);
+  } finally {
+    delete globalThis.caches;
+  }
+});
