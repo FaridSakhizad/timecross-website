@@ -5,9 +5,13 @@ import { test } from 'node:test';
 import {
   HOURS,
   INITIAL_CLOCK_INPUT,
+  changeClockField,
   format24h,
   get12hParts,
+  getClockFieldsTime,
   parseClockInput,
+  setClockFieldsTime,
+  settleClockField,
 } from '../src/pages/hourClock.ts';
 
 const time = (hour, minute = 0) => ({ hour, minute });
@@ -61,4 +65,39 @@ test('every language says every hour of the table', () => {
     assert.deepEqual(Object.keys(spoken).map(Number), [...HOURS], fileName);
     assert.ok(Object.values(spoken).every((text) => text.trim()), fileName);
   }
+});
+
+test('either field of the converter writes the other one, in its own format', () => {
+  const formats = {
+    h24: format24h,
+    h12: (clockTime) => {
+      const { time: clock, period } = get12hParts(clockTime);
+
+      return `${clock} ${period === 'am' ? 'a. m.' : 'p. m.'}`;
+    },
+  };
+  const start = { h24: '16:00', h12: '4:00 p. m.', edited: 'h24' };
+  const typedIn12 = changeClockField(start, 'h12', '9:30 pm', formats);
+
+  assert.deepEqual(typedIn12, { h24: '21:30', h12: '9:30 pm', edited: 'h12' });
+  assert.deepEqual(getClockFieldsTime(typedIn12), time(21, 30));
+  // Left, the field takes its own format.
+  assert.deepEqual(settleClockField(typedIn12, 'h12', formats), { h24: '21:30', h12: '9:30 p. m.', edited: 'h12' });
+
+  // Until it can be read, the other field keeps the last time.
+  const halfTyped = changeClockField(typedIn12, 'h24', '2', formats);
+
+  assert.equal(halfTyped.h12, '2:00 a. m.');
+  assert.deepEqual(changeClockField(halfTyped, 'h24', '25', formats), { h24: '25', h12: '2:00 a. m.', edited: 'h24' });
+  assert.equal(getClockFieldsTime({ h24: '25', h12: '2:00 a. m.', edited: 'h24' }), null);
+
+  // A time in the other format is read too, and settles into the field's own.
+  const pmIn24 = changeClockField(start, 'h24', '4 pm', formats);
+
+  assert.equal(pmIn24.h12, '4:00 p. m.');
+  assert.equal(settleClockField(pmIn24, 'h24', formats).h24, '16:00');
+  assert.deepEqual(settleClockField({ ...pmIn24, h24: 'x' }, 'h24', formats).h24, 'x');
+
+  // A time from the phone's picker sets both.
+  assert.deepEqual(setClockFieldsTime(time(0, 15), formats), { h24: '00:15', h12: '12:15 a. m.', edited: 'h24' });
 });

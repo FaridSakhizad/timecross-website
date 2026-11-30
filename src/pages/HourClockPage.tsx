@@ -7,6 +7,7 @@ import Footer from '../components/Footer';
 import Header from '../components/Header';
 import Seo from '../components/Seo';
 import { useCurrentMinuteDate } from '../hooks/useCurrentMinuteDate';
+import { useMobileWidgetLayout } from '../hooks/useMobileWidgetLayout';
 import { useI18n } from '../i18n';
 import { getCanonicalLanguagePath } from '../i18n/languageRouting';
 import { PAGES } from '../routes';
@@ -15,9 +16,16 @@ import { cx } from '../utils/classNames';
 import {
   HOURS,
   INITIAL_CLOCK_INPUT,
+  changeClockField,
   format24h,
   get12hParts,
+  getClockFieldsTime,
   parseClockInput,
+  setClockFieldsTime,
+  settleClockField,
+  type ClockField,
+  type ClockFields,
+  type ClockFormats,
   type ClockTime,
   type Hour,
 } from './hourClock';
@@ -41,18 +49,73 @@ function useCurrentHour() {
 
 export default function HourClockPage() {
   const { language, t } = useI18n();
-  const inputId = useId();
-  const [input, setInput] = useState(INITIAL_CLOCK_INPUT);
+  const fieldId = useId();
   const currentHour = useCurrentHour();
-  const time = parseClockInput(input);
+  // On a touch screen, a field opens the system's time picker instead of the keyboard.
+  const usesTimePicker = useMobileWidgetLayout();
 
   // AM/PM in the language's spelling ("p. m." in Spanish): what people search for on this page.
-  // Non-breaking spaces keep "4:00 p. m." on one line.
   const format12h = (clockTime: ClockTime) => {
     const { time: clock, period } = get12hParts(clockTime);
 
-    return `${clock} ${t(`hourClock.${period}`)}`.replaceAll(' ', '\u00a0');
+    return `${clock} ${t(`hourClock.${period}`)}`;
   };
+
+  const formats: ClockFormats = {
+    h24: format24h,
+    h12: format12h,
+  };
+
+  const [fields, setFields] = useState<ClockFields>(() => {
+    const initialTime = parseClockInput(INITIAL_CLOCK_INPUT)!;
+
+    return {
+      h24: format24h(initialTime),
+      h12: format12h(initialTime),
+      edited: 'h24',
+    };
+  });
+
+  const time = getClockFieldsTime(fields);
+  const editedText = fields[fields.edited];
+
+  const renderField = (field: ClockField, label: string, placeholder: string) => (
+    <div className="hourClockConverter-field">
+      <input
+        id={`${fieldId}-${field}`}
+        className="input hourClockConverter-input"
+        aria-label={label}
+        aria-hidden={usesTimePicker || undefined}
+        type="text"
+        inputMode="text"
+        autoComplete="off"
+        spellCheck={false}
+        readOnly={usesTimePicker}
+        tabIndex={usesTimePicker ? -1 : undefined}
+        placeholder={placeholder}
+        value={fields[field]}
+        onChange={(event) => setFields((current) => changeClockField(current, field, event.target.value, formats))}
+        onBlur={() => setFields((current) => settleClockField(current, field, formats))}
+      />
+
+      {/* Invisible over the field: the tap lands on it and opens the picker; the field shows the time. */}
+      {usesTimePicker && (
+        <input
+          className="hourClockConverter-picker"
+          type="time"
+          aria-label={label}
+          value={time ? format24h(time) : ''}
+          onChange={(event) => {
+            const picked = parseClockInput(event.target.value);
+
+            if (picked) {
+              setFields(setClockFieldsTime(picked, formats));
+            }
+          }}
+        />
+      )}
+    </div>
+  );
 
   const getSpokenHour = (hour: Hour) => t(`hourClock.spoken.${hour}`);
 
@@ -66,49 +129,32 @@ export default function HourClockPage() {
         <section className="section hourClockHero">
           <div className="container hourClockHero-container">
             <h1 className="hourClockHero-title">{t('hourClock.title')}</h1>
-            <p className="hourClockHero-lead">{t('hourClock.lead')}</p>
 
+            {/* Two fields, either one typed in: the other follows it. */}
             <div className="hourClockConverter">
-              <label
-                className="hourClockConverter-label"
-                htmlFor={inputId}
-              >
-                {t('hourClock.inputLabel')}
-              </label>
-              <input
-                id={inputId}
-                className="input hourClockConverter-input"
-                type="text"
-                inputMode="text"
-                autoComplete="off"
-                spellCheck={false}
-                placeholder={t('hourClock.inputPlaceholder')}
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-              />
+              <div className="hourClockConverter-fields">
+                {renderField('h24', t('hourClock.column24h'), '16:00')}
+                <span
+                  className="hourClockConverter-equals"
+                  aria-hidden="true"
+                >
+                  =
+                </span>
+                {renderField('h12', t('hourClock.column12h'), format12h({ hour: 16, minute: 0 }))}
+              </div>
               <output
                 className="hourClockConverter-result"
-                htmlFor={inputId}
+                htmlFor={`${fieldId}-h24 ${fieldId}-h12`}
                 aria-live="polite"
               >
-                {time
-                  ? (
-                      <>
-                        <span className="hourClockConverter-times">
-                          {format24h(time)}
-                          {' = '}
-                          {format12h(time)}
-                        </span>
-                        {time.minute === 0 && (
-                          <span className="hourClockConverter-spoken">{getSpokenHour(time.hour)}</span>
-                        )}
-                      </>
-                    )
-                  : (
-                      <span className="hourClockConverter-error">
-                        {input.trim() ? t('hourClock.inputInvalid') : t('hourClock.inputEmpty')}
-                      </span>
-                    )}
+                {time && time.minute === 0 && (
+                  <span className="hourClockConverter-spoken">{getSpokenHour(time.hour)}</span>
+                )}
+                {!time && (
+                  <span className="hourClockConverter-error">
+                    {editedText.trim() ? t('hourClock.inputInvalid') : t('hourClock.inputEmpty')}
+                  </span>
+                )}
               </output>
             </div>
           </div>
@@ -117,7 +163,6 @@ export default function HourClockPage() {
         <section className="section hourClockTable">
           <div className="container hourClockTable-container">
             <h2 className="section-title hourClockTable-title">{t('hourClock.tableTitle')}</h2>
-            <p className="hourClockTable-lead">{t('hourClock.tableLead')}</p>
 
             <div className="hourClockTable-halves">
               {TABLE_HALVES.map((hours, index) => (
@@ -148,7 +193,8 @@ export default function HourClockPage() {
                           aria-current={isCurrent ? 'time' : undefined}
                         >
                           <th scope="row">{format24h(clockTime)}</th>
-                          <td>{format12h(clockTime)}</td>
+                          {/* Non-breaking spaces keep "4:00 p. m." on one line. */}
+                          <td>{format12h(clockTime).replaceAll(' ', '\u00a0')}</td>
                           <td>{getSpokenHour(hour)}</td>
                         </tr>
                       );

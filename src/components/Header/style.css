@@ -102,8 +102,8 @@
   padding-inline: 12px;
 
   &.isActive {
-    font-weight: 500;
-    background-color: rgba(var(--accent-color-1), 0.4);
+    font-weight: 700;
+    background-color: rgba(var(--accent-color-1), 0.6);
   }
 }
 
@@ -316,6 +316,7 @@
     width: 95px;
     font-size: 12px;
     line-height: 1;
+    padding-inline: 10px;
   }
 
   .headerMenu-item_thanks {

@@ -41,6 +41,56 @@ export type ClockTime = {
 /** The time the converter starts with: the most searched hour in Search Console. */
 export const INITIAL_CLOCK_INPUT = '16:00';
 
+/** The converter's two fields: "16:00 = 4:00 PM". */
+export type ClockField = 'h24' | 'h12';
+
+/** What each field holds as typed, and which one was typed in last (the other follows it). */
+export type ClockFields = Record<ClockField, string> & {
+  edited: ClockField;
+};
+
+/** How each field writes a time; the 12-hour one in the page's language ("4:00 p. m."). */
+export type ClockFormats = Record<ClockField, (time: ClockTime) => string>;
+
+const OTHER_FIELD: Record<ClockField, ClockField> = {
+  h24: 'h12',
+  h12: 'h24',
+};
+
+/** The time the fields show: the one typed last, while it can be read. */
+export function getClockFieldsTime(fields: ClockFields) {
+  return parseClockInput(fields[fields.edited]);
+}
+
+/** A field changed: a time it can be read as writes the other field; until then, the other stays. */
+export function changeClockField(fields: ClockFields, field: ClockField, value: string, formats: ClockFormats): ClockFields {
+  const time = parseClockInput(value);
+  const other = OTHER_FIELD[field];
+
+  return {
+    ...fields,
+    [field]: value,
+    [other]: time ? formats[other](time) : fields[other],
+    edited: field,
+  };
+}
+
+/** A time picked as a whole (the phone's time picker): both fields in their formats. */
+export function setClockFieldsTime(time: ClockTime, formats: ClockFormats): ClockFields {
+  return {
+    h24: formats.h24(time),
+    h12: formats.h12(time),
+    edited: 'h24',
+  };
+}
+
+/** A field left: its time in its own format ("4 pm" typed in the 24-hour field becomes "16:00"). */
+export function settleClockField(fields: ClockFields, field: ClockField, formats: ClockFormats): ClockFields {
+  const time = parseClockInput(fields[field]);
+
+  return time ? { ...fields, [field]: formats[field](time) } : fields;
+}
+
 const pad2 = (value: number) => String(value).padStart(2, '0');
 
 function isHour(value: number): value is Hour {
