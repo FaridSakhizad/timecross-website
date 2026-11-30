@@ -24,7 +24,10 @@ export default function ScrollReset() {
     if (anchor) {
       anchor.scrollIntoView();
     } else {
-      window.scrollTo(0, 0);
+      // Only to the top. The sideways position belongs to the page: the planner on a phone scrolls
+      // the page sideways and has already put the current hour in the middle (in a layout effect,
+      // which runs before this one).
+      window.scrollTo(window.scrollX, 0);
     }
   });
 
