@@ -138,6 +138,10 @@
     cursor: default;
     pointer-events: none;
   }
+
+  & * {
+    color: rgba(var(--accent-color-1), 1);
+  }
 }
 
 .selectionCard-action_download {
