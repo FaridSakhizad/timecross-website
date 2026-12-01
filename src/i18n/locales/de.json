@@ -325,6 +325,12 @@
         "ogTitle": "TimeCross: 24-Stunden-Uhr",
         "ogDescription": "Alle Stunden des Tages im 24- und 12-Stunden-Format, mit schnellem Umrechner."
       },
+      "hourClockTime": {
+        "title": "{spoken}: Wie viel Uhr ist das? {time24} im 24-Stunden-Format — TimeCross",
+        "description": "{spoken} ist {time24} Uhr im 24-Stunden-Format und {time12} im 12-Stunden-Format. Rechne jede Uhrzeit zwischen den Formaten um und sieh alle Stunden des Tages in einer Tabelle.",
+        "ogTitle": "{spoken} = {time24} Uhr",
+        "ogDescription": "{spoken} ist {time24} Uhr im 24-Stunden-Format und {time12} im 12-Stunden-Format. Rechne jede Uhrzeit zwischen den Formaten um und sieh alle Stunden des Tages in einer Tabelle."
+      },
       "timeDifference": {
         "title": "Zeitverschiebung zwischen {cityA} und {cityB} — TimeCross",
         "description": "{difference} Wie sich die Zeitverschiebung im Lauf des Jahres ändert, die Arbeitszeiten beider Städte und die beste Zeit für einen Anruf.",
@@ -545,7 +551,12 @@
         "text": "Militärzeit ist die 24-Stunden-Uhr ohne Doppelpunkt, oft gefolgt von „Stunden“ oder „hours“: 1600 ist 16:00, also 4:00 PM. Streitkräfte, Luftfahrt und Krankenhäuser verwenden sie, um Verwechslungen von AM und PM zu vermeiden."
       }
     },
-    "nextTitle": "Weitere Zeit-Tools entdecken"
+    "nextTitle": "Weitere Zeit-Tools entdecken",
+    "timePage": {
+      "heading": "{time24} Uhr im 12-Stunden-Format: {spoken} ({time12})",
+      "allHours": "Alle Stunden",
+      "navLabel": "Andere Uhrzeiten"
+    }
   },
   "timeDifference": {
     "title": "Zeitverschiebung zwischen {cityA} und {cityB}",

@@ -3,6 +3,7 @@
  * preloading read. Plain data without components, so the Worker and Node tests can import it;
  * the components for each page are in App.tsx.
  */
+import { HOUR_PAGE_TIMES, getHourPagePath, getHourPagePathSlug, getHourPageTime } from './hourClockPages.ts';
 import { getCityPair, getCityPairs, getReversedCityPair } from './timeDifference.ts';
 
 export type PageWidget = 'cities' | 'timelineGrid' | 'timeZoneConverter';
@@ -78,6 +79,12 @@ export const PAGES = {
     isIndexed: true,
     widgets: [],
   },
+  hourClockTime: {
+    path: '/24-hour-clock/:time',
+    seoKey: 'hourClockTime',
+    isIndexed: true,
+    widgets: [],
+  },
   timeDifference: {
     path: '/time-difference/:pair',
     seoKey: 'timeDifference',
@@ -116,10 +123,14 @@ export function getTimeDifferenceSlug(pagePath: string) {
   return pagePath.startsWith(TIME_DIFFERENCE_PATH) ? pagePath.slice(TIME_DIFFERENCE_PATH.length) : null;
 }
 
-/** Every path of a page: one, or one per city pair of the time difference pages. */
+/** Every path of a page: one, or one per city pair or per time of the pages with a parameter. */
 export function getPagePaths(pageId: PageId): string[] {
   if (pageId === 'timeDifference') {
     return getCityPairs().map((pair) => getTimeDifferencePath(pair.slug));
+  }
+
+  if (pageId === 'hourClockTime') {
+    return HOUR_PAGE_TIMES.map(getHourPagePath);
   }
 
   return [PAGES[pageId].path];
@@ -131,6 +142,12 @@ export function getPageIdByPath(pagePath: string): PageId | null {
 
   if (slug !== null) {
     return getCityPair(slug) ? 'timeDifference' : null;
+  }
+
+  const timeSlug = getHourPagePathSlug(pagePath);
+
+  if (timeSlug !== null) {
+    return getHourPageTime(timeSlug) ? 'hourClockTime' : null;
   }
 
   return PAGE_IDS.find((pageId) => PAGES[pageId].path === pagePath) ?? null;

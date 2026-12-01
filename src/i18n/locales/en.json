@@ -337,6 +337,12 @@
         "ogTitle": "TimeCross 24-Hour Clock",
         "ogDescription": "Every hour of the day in the 24-hour and 12-hour formats, with a quick converter."
       },
+      "hourClockTime": {
+        "title": "{time24} in 12-hour time is {time12} ({spoken}) — TimeCross",
+        "description": "{time24} on the 24-hour clock is {time12} on the 12-hour clock — {spoken}. Convert any time between the two formats and see every hour of the day in a table.",
+        "ogTitle": "{time24} = {time12}",
+        "ogDescription": "{time24} on the 24-hour clock is {time12} on the 12-hour clock — {spoken}. Convert any time between the two formats and see every hour of the day in a table."
+      },
       "timeDifference": {
         "title": "{cityA} and {cityB} Time Difference — TimeCross",
         "description": "{difference} See how the difference changes during the year, compare business hours and find the best time for a call.",
@@ -545,7 +551,12 @@
         "text": "Military time is the 24-hour clock written without a colon and often followed by “hours”: 1600 hours is 16:00, or 4:00 PM. Armed forces, aviation and hospitals use it to avoid AM/PM mix-ups."
       }
     },
-    "nextTitle": "Explore more time tools"
+    "nextTitle": "Explore more time tools",
+    "timePage": {
+      "heading": "What time is {time24}? {spoken} ({time12})",
+      "allHours": "All hours",
+      "navLabel": "Other times"
+    }
   },
   "timeDifference": {
     "title": "Time difference between {cityA} and {cityB}",

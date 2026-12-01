@@ -325,6 +325,12 @@
         "ogTitle": "TimeCross: relógio de 24 horas",
         "ogDescription": "Todas as horas do dia nos formatos de 24 e de 12 horas, com um conversor rápido."
       },
+      "hourClockTime": {
+        "title": "{spoken} é que horas? {time24} ({time12}) — TimeCross",
+        "description": "{spoken} equivale a {time24} no formato de 24 horas e a {time12} no de 12 horas. Converta qualquer horário entre os formatos e veja todas as horas do dia em uma tabela.",
+        "ogTitle": "{spoken} = {time24}",
+        "ogDescription": "{spoken} equivale a {time24} no formato de 24 horas e a {time12} no de 12 horas. Converta qualquer horário entre os formatos e veja todas as horas do dia em uma tabela."
+      },
       "timeDifference": {
         "title": "Diferença de horário entre {cityA} e {cityB} — TimeCross",
         "description": "{difference} Como a diferença muda ao longo do ano, o horário comercial das duas cidades e o melhor horário para ligar.",
@@ -545,7 +551,12 @@
         "text": "Hora militar é o formato de 24 horas escrito sem dois-pontos e muitas vezes seguido de “horas”: 1600 horas é 16:00, ou 4:00 PM. É usada pelas forças armadas, pela aviação e por hospitais para evitar confusão entre AM e PM."
       }
     },
-    "nextTitle": "Conheça mais ferramentas de horário"
+    "nextTitle": "Conheça mais ferramentas de horário",
+    "timePage": {
+      "heading": "{hour24} horas é que horas? {spoken} ({time12})",
+      "allHours": "Todas as horas",
+      "navLabel": "Outros horários"
+    }
   },
   "timeDifference": {
     "title": "Diferença de horário entre {cityA} e {cityB}",

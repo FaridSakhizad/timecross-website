@@ -86,6 +86,7 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   meetingTimePlanner: MeetingTimePlannerPage,
   timeZoneConverter: TimeZoneConverterPage,
   hourClock: HourClockPage,
+  hourClockTime: HourClockPage,
   timeDifference: TimeDifferencePage,
   privacy: PrivacyPolicyPage,
   terms: TermsOfUsePage,

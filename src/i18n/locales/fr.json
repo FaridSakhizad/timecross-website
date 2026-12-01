@@ -325,6 +325,12 @@
         "ogTitle": "TimeCross : format 24 heures",
         "ogDescription": "Toutes les heures de la journée aux formats 24 heures et 12 heures, avec un convertisseur rapide."
       },
+      "hourClockTime": {
+        "title": "{spoken} : quelle heure est-ce ? {time24} au format 24 h — TimeCross",
+        "description": "{spoken}, c’est {time24} au format 24 heures et {time12} au format 12 heures. Convertissez n’importe quelle heure d’un format à l’autre et retrouvez toutes les heures de la journée dans un tableau.",
+        "ogTitle": "{spoken} = {time24}",
+        "ogDescription": "{spoken}, c’est {time24} au format 24 heures et {time12} au format 12 heures. Convertissez n’importe quelle heure d’un format à l’autre et retrouvez toutes les heures de la journée dans un tableau."
+      },
       "timeDifference": {
         "title": "Décalage horaire entre {cityA} et {cityB} — TimeCross",
         "description": "{difference} Comment le décalage évolue au fil de l’année, les heures de bureau des deux villes et le meilleur moment pour appeler.",
@@ -545,7 +551,12 @@
         "text": "L’heure militaire est le format 24 heures écrit sans deux-points et souvent suivi de « heures » : 1600 heures correspond à 16:00, soit 4:00 PM. Les forces armées, l’aviation et les hôpitaux l’utilisent pour éviter de confondre AM et PM."
       }
     },
-    "nextTitle": "Explorer d’autres outils de temps"
+    "nextTitle": "Explorer d’autres outils de temps",
+    "timePage": {
+      "heading": "{time24} au format 12 heures : {spoken} ({time12})",
+      "allHours": "Toutes les heures",
+      "navLabel": "Autres heures"
+    }
   },
   "timeDifference": {
     "title": "Décalage horaire entre {cityA} et {cityB}",

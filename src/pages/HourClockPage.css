@@ -155,9 +155,37 @@
     background-color: rgba(var(--accent-color-1), 0.45);
   }
 
+  /* The time of the page, or the row a link points to. */
+  &.isChosen,
   &:target {
     outline: 2px solid rgba(var(--accent-color-2), 1);
     outline-offset: -2px;
+  }
+}
+
+.hourClockTable-link {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+/* A single time's page: the neighbouring times and all hours. */
+.hourClockTimeNav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px 20px;
+}
+
+.hourClockTimeNav-link {
+  color: #fff;
+  font-size: 16px;
+  font-weight: 700;
+  text-decoration: none;
+
+  &:hover {
+    text-decoration: underline;
   }
 }
 

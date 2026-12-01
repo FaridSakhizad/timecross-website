@@ -8,6 +8,12 @@ import {
   SITE_NAME,
   SITE_URL,
 } from './config';
+import {
+  getHourPageClockTime,
+  getHourPagePathSlug,
+  getHourPageTime,
+  type HourPageTime,
+} from './hourClockPages';
 import { SUPPORTED_LANGUAGES } from './i18n';
 import { translate, type TranslationKey, type TranslationValues } from './i18n/dictionaries';
 import { getIntlLocale } from './i18n/intlLocale';
@@ -15,6 +21,7 @@ import {
   getCanonicalLanguagePath,
   stripLanguageFromPathname,
 } from './i18n/languageRouting';
+import { format24h, get12hParts } from './pages/hourClock';
 import {
   PAGES,
   getCanonicalPagePath,
@@ -86,8 +93,32 @@ function getPairTextContext(language: AppLanguage, pair: CityPair): PairTextCont
   };
 }
 
-/** What the SEO texts of a page fill in: the cities and the current difference of a pair. */
+/**
+ * What the texts of a single time's page fill in: "17:00", "17", "5:00 PM" and the time as people
+ * say it, "5 horas da tarde" (the table's words, which name whole hours only).
+ */
+export function getHourPageTextValues(language: AppLanguage, time: HourPageTime): TranslationValues {
+  const clockTime = getHourPageClockTime(time);
+  const { time: clock, period } = get12hParts(clockTime);
+  const time12 = `${clock} ${translate(language, `hourClock.${period}`)}`;
+
+  return {
+    time24: format24h(clockTime),
+    hour24: String(clockTime.hour).padStart(2, '0'),
+    time12,
+    spoken: clockTime.minute === 0 ? translate(language, `hourClock.spoken.${clockTime.hour}`) : time12,
+  };
+}
+
+/** What the SEO texts of a page fill in: a time, or the cities and the current difference of a pair. */
 function getSeoTextValues(language: AppLanguage, pagePath: string): TranslationValues | undefined {
+  const timeSlug = getHourPagePathSlug(pagePath);
+  const time = timeSlug === null ? null : getHourPageTime(timeSlug);
+
+  if (time) {
+    return getHourPageTextValues(language, time);
+  }
+
   const pair = getPagePair(pagePath);
 
   if (!pair) {

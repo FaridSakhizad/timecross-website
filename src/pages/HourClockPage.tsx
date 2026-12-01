@@ -1,6 +1,7 @@
 import './HourClockPage.css';
 
 import { useId, useState, useSyncExternalStore } from 'react';
+import { useParams } from 'react-router';
 
 import FAQ from '../components/FAQ';
 import Footer from '../components/Footer';
@@ -8,9 +9,18 @@ import Header from '../components/Header';
 import Seo from '../components/Seo';
 import { useCurrentMinuteDate } from '../hooks/useCurrentMinuteDate';
 import { useMobileWidgetLayout } from '../hooks/useMobileWidgetLayout';
+import {
+  getHourPageClockTime,
+  getHourPageOfHour,
+  getHourPagePath,
+  getHourPageTime,
+  getNeighbourHourPages,
+  type HourPageTime,
+} from '../hourClockPages';
 import { useI18n } from '../i18n';
 import { getCanonicalLanguagePath } from '../i18n/languageRouting';
 import { PAGES } from '../routes';
+import { getHourPageTextValues } from '../seoMetadata';
 import { cx } from '../utils/classNames';
 
 import {
@@ -29,6 +39,7 @@ import {
   type ClockTime,
   type Hour,
 } from './hourClock';
+import NotFoundPage from './NotFoundPage';
 
 const TABLE_HALVES = [HOURS.slice(0, 12), HOURS.slice(12)] as const;
 
@@ -47,7 +58,67 @@ function useCurrentHour() {
   return isClient ? currentDate.getHours() : null;
 }
 
+/** Links to the pages of the neighbouring times and back to all hours. */
+function HourPageNav({ time }: { time: HourPageTime }) {
+  const { language, t } = useI18n();
+  const { previous, next } = getNeighbourHourPages(time);
+  const getHref = (pageTime: HourPageTime) => getCanonicalLanguagePath(language, getHourPagePath(pageTime));
+
+  return (
+    <nav
+      className="hourClockTimeNav"
+      aria-label={t('hourClock.timePage.navLabel')}
+    >
+      {previous && (
+        <a
+          className="hourClockTimeNav-link"
+          href={getHref(previous)}
+        >
+          {`← ${previous}`}
+        </a>
+      )}
+
+      <a
+        className="hourClockTimeNav-link"
+        href={getCanonicalLanguagePath(language, PAGES.hourClock.path)}
+      >
+        {t('hourClock.timePage.allHours')}
+      </a>
+
+      {next && (
+        <a
+          className="hourClockTimeNav-link"
+          href={getHref(next)}
+        >
+          {`${next} →`}
+        </a>
+      )}
+    </nav>
+  );
+}
+
+/**
+ * The 24-hour clock page, and the same page for a single time (/24-hour-clock/17): the converter
+ * starts at that time, the heading asks about it and its row is marked. Each time is its own page,
+ * with its own state.
+ */
 export default function HourClockPage() {
+  const { time: slug } = useParams();
+  const pageTime = slug === undefined ? null : getHourPageTime(slug);
+
+  if (slug !== undefined && !pageTime) {
+    return <NotFoundPage />;
+  }
+
+  return (
+    <HourClockContent
+      key={pageTime ?? 'all'}
+      pageTime={pageTime}
+    />
+  );
+}
+
+function HourClockContent({ pageTime }: { pageTime: HourPageTime | null }) {
   const { language, t } = useI18n();
   const fieldId = useId();
   const currentHour = useCurrentHour();
@@ -67,7 +138,7 @@ export default function HourClockPage() {
   };
 
   const [fields, setFields] = useState<ClockFields>(() => {
-    const initialTime = parseClockInput(INITIAL_CLOCK_INPUT)!;
+    const initialTime = pageTime ? getHourPageClockTime(pageTime) : parseClockInput(INITIAL_CLOCK_INPUT)!;
 
     return {
       h24: format24h(initialTime),
@@ -128,7 +199,9 @@ export default function HourClockPage() {
       <main className="hourClockPage">
         <section className="section hourClockHero">
           <div className="container hourClockHero-container">
-            <h1 className="hourClockHero-title">{t('hourClock.title')}</h1>
+            <h1 className="hourClockHero-title">
+              {pageTime ? t('hourClock.timePage.heading', getHourPageTextValues(language, pageTime)) : t('hourClock.title')}
+            </h1>
 
             {/* Two fields, either one typed in: the other follows it. */}
             <div className="hourClockConverter">
@@ -157,6 +230,8 @@ export default function HourClockPage() {
                 )}
               </output>
             </div>
+
+            {pageTime && <HourPageNav time={pageTime} />}
           </div>
         </section>
 
@@ -184,15 +259,28 @@ export default function HourClockPage() {
                     {hours.map((hour) => {
                       const clockTime = { hour, minute: 0 };
                       const isCurrent = hour === currentHour;
+                      const rowPage = getHourPageOfHour(hour);
 
                       return (
                         <tr
-                          className={cx('hourClockTable-row', isCurrent && 'isCurrent')}
+                          className={cx('hourClockTable-row', isCurrent && 'isCurrent', rowPage !== null && rowPage === pageTime && 'isChosen')}
                           id={String(hour).padStart(2, '0')}
                           key={hour}
                           aria-current={isCurrent ? 'time' : undefined}
                         >
-                          <th scope="row">{format24h(clockTime)}</th>
+                          <th scope="row">
+                            {/* A time with its own page links to it, from every page but its own. */}
+                            {rowPage && rowPage !== pageTime
+                              ? (
+                                  <a
+                                    className="hourClockTable-link"
+                                    href={getCanonicalLanguagePath(language, getHourPagePath(rowPage))}
+                                  >
+                                    {format24h(clockTime)}
+                                  </a>
+                                )
+                              : format24h(clockTime)}
+                          </th>
                           {/* Non-breaking spaces keep "4:00 p. m." on one line. */}
                           <td>{format12h(clockTime).replaceAll(' ', '\u00a0')}</td>
                           <td>{getSpokenHour(hour)}</td>
