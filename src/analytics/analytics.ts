@@ -11,6 +11,7 @@ import type { AnalyticsEventName, AnalyticsEvents } from './events.ts';
  */
 
 const UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+const OPT_OUT_STORAGE_KEY = 'timecross:analytics';
 const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
 
 type Visit = {
@@ -20,6 +21,7 @@ type Visit = {
 };
 
 let visit: Visit | null = null;
+let isOptedOut: boolean | null = null;
 
 // Events sent once per page (see trackEventOnce); a new page starts the list again.
 const sentOnce = new Set<string>();
@@ -128,9 +130,42 @@ function send(payload: unknown) {
   });
 }
 
+type OptOutStorage = Pick<Storage, 'getItem' | 'setItem' | 'removeItem'>;
+
+/**
+ * Whether this browser sends no events. The website's own people switch it off while they test on
+ * the live site: "?analytics=off" in any address, once; "?analytics=on" brings it back. The choice
+ * is the only thing analytics keeps on a device, and only on one that asked for it.
+ */
+export function readAnalyticsOptOut(search: string, storage: OptOutStorage) {
+  const choice = new URLSearchParams(search).get('analytics');
+
+  try {
+    if (choice === 'off') {
+      storage.setItem(OPT_OUT_STORAGE_KEY, 'off');
+    }
+
+    if (choice === 'on') {
+      storage.removeItem(OPT_OUT_STORAGE_KEY);
+    }
+
+    return storage.getItem(OPT_OUT_STORAGE_KEY) === 'off';
+  } catch {
+    // Storage blocked (a private window, a strict browser): only this page load knows.
+    return choice === 'off';
+  }
+}
+
 export function trackEvent<Name extends AnalyticsEventName>(name: Name, properties: AnalyticsEvents[Name]) {
   // On the server, and for browsers driven by scripts.
   if (typeof window === 'undefined' || navigator.webdriver) {
+    return;
+  }
+
+  // Read once per page load, before the first event: the pageview of "?analytics=off" is not sent.
+  isOptedOut ??= readAnalyticsOptOut(window.location.search, window.localStorage);
+
+  if (isOptedOut) {
     return;
   }
 

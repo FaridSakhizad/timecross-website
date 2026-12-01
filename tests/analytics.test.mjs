@@ -7,7 +7,7 @@ const hooks = registerSourceLoader();
 
 after(() => hooks.deregister());
 
-const { createUuidV7, getPageProperties } = await import('../src/analytics/analytics.ts');
+const { createUuidV7, getPageProperties, readAnalyticsOptOut } = await import('../src/analytics/analytics.ts');
 const { getAppStoreUrl } = await import('../src/analytics/appStoreLinks.ts');
 const { handleEventsRequest } = await import('../server/events.ts');
 const { APP_STORE_URL, GOOGLE_PLAY_URL } = await import('../src/config.ts');
@@ -107,4 +107,37 @@ test('PostHog out of reach does not fail the request', async () => {
   };
 
   assert.equal((await handleEventsRequest(post(JSON.stringify(event)), { projectKey: 'phc_test', fetchImpl })).status, 204);
+});
+
+test('"?analytics=off" switches this browser off for good, "?analytics=on" back on', () => {
+  const stored = new Map();
+  const storage = {
+    getItem: (key) => stored.get(key) ?? null,
+    setItem: (key, value) => stored.set(key, value),
+    removeItem: (key) => stored.delete(key),
+  };
+
+  assert.equal(readAnalyticsOptOut('', storage), false);
+  assert.equal(readAnalyticsOptOut('?analytics=off', storage), true);
+  // Later visits, without the parameter, stay off.
+  assert.equal(readAnalyticsOptOut('?at=2026-11-30', storage), true);
+  assert.equal(readAnalyticsOptOut('?analytics=on', storage), false);
+  assert.equal(readAnalyticsOptOut('', storage), false);
+  assert.equal(stored.size, 0);
+
+  // Without storage, only the page that asked.
+  const blocked = {
+    getItem: () => {
+      throw new Error('blocked');
+    },
+    setItem: () => {
+      throw new Error('blocked');
+    },
+    removeItem: () => {
+      throw new Error('blocked');
+    },
+  };
+
+  assert.equal(readAnalyticsOptOut('?analytics=off', blocked), true);
+  assert.equal(readAnalyticsOptOut('', blocked), false);
 });
