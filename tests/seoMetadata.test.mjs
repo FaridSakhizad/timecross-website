@@ -203,3 +203,14 @@ test("a meeting link's preview speaks its author's language, the page the visito
 
   assert.equal(content(getHeadTags('en', '/en/meeting-time-planner', unknown), 'og:title'), 'Meeting · Wed, November 18');
 });
+
+test('an unlisted pair has its page for people, out of the index and the sitemap', async () => {
+  const { getSitemapUrls } = await import('../server/sitemap.ts');
+  const robots = (pathname) => getHeadTags('en', pathname).find((tag) => tag.attributes.name === 'robots').attributes.content;
+
+  assert.equal(robots('/en/time-difference/madrid-tokyo'), 'noindex, follow');
+  assert.equal(robots('/en/time-difference/madrid-mexico-city'), 'index, follow');
+  assert.match(getPageTitle('en', '/en/time-difference/madrid-tokyo'), /Madrid.*Tokyo/);
+  assert.ok(!getSitemapUrls().some((url) => url.endsWith('/time-difference/madrid-tokyo')));
+  assert.ok(getSitemapUrls().includes(`${SITE_URL}/ru/time-difference/moscow-dubai`));
+});

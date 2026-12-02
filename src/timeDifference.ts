@@ -7,8 +7,10 @@ import { CITIES, getCitySlug, type CityId } from './cities.ts';
 import { getTimeZoneOffsetMinutes, getUtcDateForZonedTime, getZonedDateParts } from './utils/time.ts';
 
 /**
- * The pairs with a page, switched on and off with `enabled`. The order of the two cities is the
- * order in the URL and the texts; the reverse URL redirects to it.
+ * The listed pairs: in the sitemap and the search index, linked from every pair's page. Switched on
+ * and off with `enabled`. The order of the two cities is the order in the URL and the texts; the
+ * reverse URL redirects to it. Any other two of our cities have a page too (see getCityPair), kept
+ * out of the index: a listed pair is one people search for.
  */
 export const TIME_DIFFERENCE_PAIRS: readonly { cities: readonly [CityId, CityId]; enabled: boolean }[] = [
   { cities: ['madrid', 'mexicoCity'], enabled: true },
@@ -21,6 +23,21 @@ export const TIME_DIFFERENCE_PAIRS: readonly { cities: readonly [CityId, CityId]
   { cities: ['paris', 'montreal'], enabled: true },
   { cities: ['moscow', 'newYork'], enabled: true },
   { cities: ['london', 'newYork'], enabled: true },
+  // Added on 2026-12-01: Spain and Latin America, Brazil and Europe, Moscow, and English pairs.
+  { cities: ['madrid', 'newYork'], enabled: true },
+  { cities: ['madrid', 'lima'], enabled: true },
+  { cities: ['madrid', 'santiago'], enabled: true },
+  { cities: ['saoPaulo', 'paris'], enabled: true },
+  { cities: ['saoPaulo', 'london'], enabled: true },
+  { cities: ['lisbon', 'london'], enabled: true },
+  { cities: ['paris', 'newYork'], enabled: true },
+  { cities: ['zurich', 'newYork'], enabled: true },
+  { cities: ['moscow', 'london'], enabled: true },
+  { cities: ['moscow', 'dubai'], enabled: true },
+  { cities: ['london', 'dubai'], enabled: true },
+  { cities: ['london', 'mumbai'], enabled: true },
+  { cities: ['newYork', 'losAngeles'], enabled: true },
+  { cities: ['newYork', 'tokyo'], enabled: true },
 ];
 
 /** Hours of the working day, from 9:00 to 18:00 in both cities. */
@@ -30,7 +47,11 @@ export type CityPair = {
   /** "madrid-mexico-city" */
   slug: string;
   cities: readonly [CityId, CityId];
+  /** One of TIME_DIFFERENCE_PAIRS; any other pair's page is kept out of the index. */
+  isListed: boolean;
 };
+
+const CITY_IDS = Object.keys(CITIES) as CityId[];
 
 function getPairSlug([first, second]: readonly [CityId, CityId]) {
   return `${getCitySlug(first)}-${getCitySlug(second)}`;
@@ -39,12 +60,39 @@ function getPairSlug([first, second]: readonly [CityId, CityId]) {
 export function getCityPairs(): CityPair[] {
   return TIME_DIFFERENCE_PAIRS
     .filter((pair) => pair.enabled)
-    .map(({ cities }) => ({ slug: getPairSlug(cities), cities }));
+    .map(({ cities }) => ({ slug: getPairSlug(cities), cities, isListed: true }));
 }
 
-/** The pair at a URL slug, or null. */
-export function getCityPair(slug: string) {
-  return getCityPairs().find((pair) => pair.slug === slug) ?? null;
+/** The two cities of a slug, which have hyphens of their own ("new-york-sao-paulo"), or null. */
+function parsePairSlug(slug: string): [CityId, CityId] | null {
+  for (const first of CITY_IDS) {
+    const prefix = `${getCitySlug(first)}-`;
+    const second = slug.startsWith(prefix)
+      ? CITY_IDS.find((cityId) => getCitySlug(cityId) === slug.slice(prefix.length))
+      : undefined;
+
+    if (second && second !== first) {
+      return [first, second];
+    }
+  }
+
+  return null;
+}
+
+/**
+ * The pair at a URL slug: a listed one, or any other two of our cities. Null for anything else, and
+ * for the reverse of a listed pair, whose page redirects to it.
+ */
+export function getCityPair(slug: string): CityPair | null {
+  const listed = getCityPairs().find((pair) => pair.slug === slug);
+
+  if (listed) {
+    return listed;
+  }
+
+  const cities = parsePairSlug(slug);
+
+  return cities && !getReversedCityPair(slug) ? { slug, cities, isListed: false } : null;
 }
 
 /** The pair whose page is at the reverse slug ("mexico-city-madrid"), for a redirect. */

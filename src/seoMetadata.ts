@@ -156,6 +156,10 @@ export function getSeoMetadata(language: AppLanguage, pagePath: string) {
   const hasCanonicalElsewhere = 'canonicalPage' in page;
   const canonicalUrl = getAbsoluteUrl(getCanonicalLanguagePath(language, getCanonicalPagePath(pagePath)));
   const values = getSeoTextValues(language, pagePath);
+  // A page with a canonical elsewhere stays indexable, so search engines follow the canonical.
+  const isIndexable = isIndexed || hasCanonicalElsewhere;
+  // A pair nobody searches for, reached by its URL: a page for people, not for the index.
+  const isUnlistedPair = getPagePair(pagePath)?.isListed === false;
 
   return {
     canonicalUrl,
@@ -166,8 +170,7 @@ export function getSeoMetadata(language: AppLanguage, pagePath: string) {
     ogTitle: translate(language, `seo.pages.${seoKey}.ogTitle`, values),
     pageId,
     pagePath,
-    // A page with a canonical elsewhere stays indexable, so search engines follow the canonical.
-    robots: isIndexed || hasCanonicalElsewhere ? 'index, follow' : 'noindex, follow',
+    robots: isIndexable && !isUnlistedPair ? 'index, follow' : 'noindex, follow',
     seoKey,
     siteName: SITE_NAME,
     title: translate(language, `seo.pages.${seoKey}.title`, values),

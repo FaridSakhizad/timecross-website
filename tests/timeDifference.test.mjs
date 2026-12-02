@@ -31,6 +31,18 @@ test('every enabled pair has a page at its slug, and the reverse slug finds it f
   assert.ok(pairs.every(({ cities: [first, second] }) => first !== second));
 });
 
+test('any other two of our cities have an unlisted page, in either order; the reverse of a listed pair does not', () => {
+  assert.deepEqual(getCityPair('madrid-tokyo'), { slug: 'madrid-tokyo', cities: ['madrid', 'tokyo'], isListed: false });
+  assert.deepEqual(getCityPair('tokyo-madrid')?.cities, ['tokyo', 'madrid']);
+  // City slugs have hyphens of their own.
+  assert.deepEqual(getCityPair('hong-kong-sao-paulo')?.cities, ['hongKong', 'saoPaulo']);
+  assert.equal(getCityPair('madrid-mexico-city')?.isListed, true);
+  assert.equal(getCityPair('new-york-sao-paulo'), null);
+  assert.equal(getCityPair('madrid-madrid'), null);
+  assert.equal(getCityPair('madrid-mars'), null);
+  assert.equal(getCityPair('madrid'), null);
+});
+
 test('the difference is how far the second city is ahead of the first one', () => {
   const winter = new Date('2026-01-15T12:00:00Z');
   const summer = new Date('2026-07-15T12:00:00Z');
