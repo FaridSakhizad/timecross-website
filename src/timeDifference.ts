@@ -63,6 +63,17 @@ export function getCityPairs(): CityPair[] {
     .map(({ cities }) => ({ slug: getPairSlug(cities), cities, isListed: true }));
 }
 
+/** The slug of two cities' page: the listed pair's when they make one, in either order. */
+export function getPairSlugFor(cities: readonly [CityId, CityId]) {
+  const [first, second] = cities;
+  const listed = getCityPairs().find((pair) => (
+    (pair.cities[0] === first && pair.cities[1] === second)
+    || (pair.cities[0] === second && pair.cities[1] === first)
+  ));
+
+  return listed?.slug ?? getPairSlug(cities);
+}
+
 /** The two cities of a slug, which have hyphens of their own ("new-york-sao-paulo"), or null. */
 function parsePairSlug(slug: string): [CityId, CityId] | null {
   for (const first of CITY_IDS) {

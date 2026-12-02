@@ -588,7 +588,12 @@
     },
     "otherTitle": "Outras diferenças de horário",
     "popularTitle": "Diferença de horário entre cidades populares",
-    "pairLink": "{cityA} – {cityB}"
+    "pairLink": "{cityA} – {cityB}",
+    "compare": {
+      "title": "Comparar outras cidades",
+      "first": "Primeira cidade",
+      "second": "Segunda cidade"
+    }
   },
   "notFound": {
     "title": "Página não encontrada",

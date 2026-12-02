@@ -588,7 +588,12 @@
     },
     "otherTitle": "Other time differences",
     "popularTitle": "Time differences between popular cities",
-    "pairLink": "{cityA} – {cityB}"
+    "pairLink": "{cityA} – {cityB}",
+    "compare": {
+      "title": "Compare other cities",
+      "first": "First city",
+      "second": "Second city"
+    }
   },
   "notFound": {
     "title": "Page not found",

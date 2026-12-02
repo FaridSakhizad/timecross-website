@@ -55,9 +55,40 @@
 }
 
 .timeDifferenceClocks-city {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-self: center;
+  max-width: 100%;
   color: var(--body-text-color-2);
   font-size: 18px;
   line-height: 1.2;
+  cursor: pointer;
+}
+
+/* The city's name is a choice of cities: it reads as the name, with a chevron. */
+.timeDifferenceClocks-select {
+  max-width: 100%;
+  margin: 0;
+  padding: 0 22px 0 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-overflow: ellipsis;
+  appearance: none;
+  cursor: pointer;
+
+  & option {
+    color: #222;
+    background-color: #fff;
+  }
+}
+
+.timeDifferenceClocks-chevron {
+  position: absolute;
+  right: 0;
+  pointer-events: none;
 }
 
 .timeDifferenceClocks-time {
@@ -163,6 +194,7 @@
 .timeDifferenceLinks-container {
   text-align: center;
 }
+
 
 .timeDifferenceLinks-list {
   display: flex;

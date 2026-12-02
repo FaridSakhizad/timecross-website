@@ -23,7 +23,8 @@ Neither implementation imports anything from the other folder (enforced by `no-r
 
 `shared/` owns city/session state, URL state (`sessionUrlState.ts` for cities and date,
 `eventUrlState.ts` for a shared event), hour cells (`timelineCells.ts`, `constants.ts`), user hour blocks,
-city row markup, calendar actions and pure range geometry, including the "New meeting" range
+city row markup, the meeting draft and its actions (`useMeetingDraft.ts`: calendars, .ics, text,
+link) and pure range geometry, including the range of "Select hours for a meeting"
 (`getMeetingSeed`: every city, one hour in the middle of the screen). A selection is made of
 half-hour slots (`SelectedGridSlot`, `GRID_SLOT_MS`): the cells stay whole hours, but both
 geometry readers split each cell into two halves (`getHourCellSlots`). A frame picks only the
@@ -47,7 +48,7 @@ Cleared, it gives way to the planner with the visitor's own cities.
 
 `DesktopToolbar.tsx` and `MobileToolbar.tsx` own their markup, menu state and button sets.
 Their styles live in `desktop/style.css` and `mobile/style.css`. Mobile has no decorative backdrop or
-placeholder controls. Calendar actions and the toolbar data contract are shared; there is no shared
+placeholder controls. The meeting actions and the toolbar data contract are shared; there is no shared
 toolbar component or arbitrary control slot.
 
 Persistent selection frames are absolute siblings of the rows inside `.timelineGrid-content`.

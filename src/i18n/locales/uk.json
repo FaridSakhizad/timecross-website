@@ -588,7 +588,12 @@
     },
     "otherTitle": "Інші пари міст",
     "popularTitle": "Різниця в часі між популярними містами",
-    "pairLink": "{cityA} — {cityB}"
+    "pairLink": "{cityA} — {cityB}",
+    "compare": {
+      "title": "Порівняти інші міста",
+      "first": "Перше місто",
+      "second": "Друге місто"
+    }
   },
   "notFound": {
     "title": "Сторінку не знайдено",

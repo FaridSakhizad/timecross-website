@@ -36,6 +36,7 @@ import { cx } from '../utils/classNames';
 import { formatClockTime, getRelativeDayMarker } from '../utils/time';
 
 import NotFoundPage from './NotFoundPage';
+import TimeDifferenceClocks from './TimeDifferenceClocks';
 
 const WORKING_DAY_HOURS = Array.from(
   { length: WORKING_HOURS.end - WORKING_HOURS.start + 1 },
@@ -121,19 +122,12 @@ function CityPairPage({ pair }: { pair: CityPair }) {
             <h1 className="timeDifferenceHero-title">{t('timeDifference.title', names)}</h1>
             <p className="timeDifferenceHero-statement">{getDifferenceSentence(context)}</p>
 
-            <div className="timeDifferenceClocks">
-              {pair.cities.map((cityId) => (
-                <div
-                  className="timeDifferenceClocks-item"
-                  key={cityId}
-                >
-                  <span className="timeDifferenceClocks-city">{t(`cityNames.${cityId}`)}</span>
-                  <span className="timeDifferenceClocks-time">
-                    {isClient ? formatClockTime(now, CITIES[cityId].timezone, timeFormat) : ' '}
-                  </span>
-                </div>
-              ))}
-            </div>
+            <TimeDifferenceClocks
+              pair={pair}
+              now={now}
+              showTime={isClient}
+              timeFormat={timeFormat}
+            />
 
             <p className="timeDifferenceHero-lead">{t('timeDifference.lead', names)}</p>
           </div>

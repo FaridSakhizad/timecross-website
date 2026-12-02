@@ -588,7 +588,12 @@
     },
     "otherTitle": "Другие пары городов",
     "popularTitle": "Разница во времени между популярными городами",
-    "pairLink": "{cityA} — {cityB}"
+    "pairLink": "{cityA} — {cityB}",
+    "compare": {
+      "title": "Сравнить другие города",
+      "first": "Первый город",
+      "second": "Второй город"
+    }
   },
   "notFound": {
     "title": "Страница не найдена",

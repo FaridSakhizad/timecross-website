@@ -12,6 +12,7 @@ const {
   getCityPair,
   getCityPairs,
   getDifferenceMinutes,
+  getPairSlugFor,
   getDifferencePeriods,
   getReversedCityPair,
   getWorkingOverlap,
@@ -84,4 +85,11 @@ test('the working hours overlap is found in the first city\'s working day', () =
   assert.equal(overlap?.minutes, 60);
   assert.equal(getWorkingOverlap(['london', 'newYork'], day)?.minutes, 4 * 60);
   assert.equal(getWorkingOverlap(['madrid', 'sydney'], day), null);
+});
+
+test('two cities open the listed pair\'s page in either order, any other two their own', () => {
+  assert.equal(getPairSlugFor(['madrid', 'mexicoCity']), 'madrid-mexico-city');
+  assert.equal(getPairSlugFor(['mexicoCity', 'madrid']), 'madrid-mexico-city');
+  assert.equal(getPairSlugFor(['tokyo', 'madrid']), 'tokyo-madrid');
+  assert.equal(getPairSlugFor(['hongKong', 'saoPaulo']), 'hong-kong-sao-paulo');
 });

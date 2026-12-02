@@ -588,7 +588,12 @@
     },
     "otherTitle": "Autres décalages horaires",
     "popularTitle": "Décalage horaire entre villes populaires",
-    "pairLink": "{cityA} – {cityB}"
+    "pairLink": "{cityA} – {cityB}",
+    "compare": {
+      "title": "Comparer d’autres villes",
+      "first": "Première ville",
+      "second": "Deuxième ville"
+    }
   },
   "notFound": {
     "title": "Page introuvable",

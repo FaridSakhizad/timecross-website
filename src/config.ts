@@ -30,7 +30,10 @@ export const POSTHOG_PROJECT_KEY: string = 'phc_o7WMD4bBHBj4KiTbqF7CHxxGqpeFwNN9
 export const COPYRIGHT_HOLDER = 'Farid Sakhizad';
 export const COPYRIGHT_YEAR = 2026;
 
-/** Features that are built but switched off. */
+/**
+ * Switches for features that changed how a whole part of the site works: both on now, kept as
+ * switches until the release shows whether the old behaviour can go.
+ */
 export const FEATURES: Record<'shareEvent' | 'timeOnlyFrame', boolean> = {
   /** "Share event" in the planner: a link that opens the selected meeting in someone else's planner. */
   shareEvent: true,

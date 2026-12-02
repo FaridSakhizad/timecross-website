@@ -278,3 +278,14 @@ test('a rendered page is kept in the Cloudflare cache and served from it until t
     delete globalThis.caches;
   }
 });
+
+test('the city names over the clocks of a pair page are choices of other cities', async () => {
+  const html = await (await request('/es/time-difference/madrid-mexico-city')).text();
+  const [, firstSelect = ''] = /aria-label="Primera ciudad">([\s\S]*?)<\/select>/.exec(html) ?? [];
+
+  assert.match(html, /<div class="timeDifferenceClocks" role="group" aria-label="Comparar otras ciudades">/);
+  assert.match(firstSelect, /<option value="madrid" selected="">Madrid<\/option>/);
+  // The other city of the pair is not offered on this side.
+  assert.ok(!firstSelect.includes('value="mexicoCity"'));
+  assert.match(html, /aria-label="Segunda ciudad">[\s\S]*?<option value="mexicoCity" selected="">Ciudad de México<\/option>/);
+});

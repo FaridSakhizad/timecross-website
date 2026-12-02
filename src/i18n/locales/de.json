@@ -588,7 +588,12 @@
     },
     "otherTitle": "Weitere Zeitverschiebungen",
     "popularTitle": "Zeitverschiebung zwischen beliebten Städten",
-    "pairLink": "{cityA} – {cityB}"
+    "pairLink": "{cityA} – {cityB}",
+    "compare": {
+      "title": "Andere Städte vergleichen",
+      "first": "Erste Stadt",
+      "second": "Zweite Stadt"
+    }
   },
   "notFound": {
     "title": "Seite nicht gefunden",
