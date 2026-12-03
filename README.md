@@ -16,6 +16,7 @@ React 19 + Vite, server-side rendered by a Cloudflare Worker (`server/index.ts` 
 | `npm run lint` | ESLint |
 | `npm run cf-typegen` | Regenerate `worker-configuration.d.ts` (Worker `Env`) after changing `wrangler.jsonc` |
 | `npm run check` | Worker types up to date, type-check, lint and test — run before every commit |
+| `npm run indexnow` | Tell Bing, Yandex and the other IndexNow engines about the new pages of the live sitemap |
 
 Node version: see `.nvmrc`.
 
@@ -29,6 +30,10 @@ Node version: see `.nvmrc`.
   only through pull requests with a green `check`, no force pushes or deletion. It is kept disabled
   while the site is in 0.x. To turn it on: Settings → Rules → Rulesets → New ruleset → Import a ruleset,
   choose the file, set Enforcement status to Active.
+- **IndexNow**: after a deploy that adds pages, `npm run indexnow` sends the pages of the live sitemap
+  that were not sent before (`--dry-run` lists them, `--all` sends every page, or pass URLs). The pages
+  sent are kept in `scripts/indexnow/submitted.txt`: commit it. The key is served as
+  `public/{key}.txt`. Google does not take part: Search Console and the sitemap serve it.
 
 ## Commits
 
