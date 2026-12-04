@@ -196,7 +196,7 @@
     "yes": "Sim",
     "no": "Não",
     "platformsShort": "iOS e Android",
-    "notificationsShort": "Menu > Definições > Notificações",
+    "notificationsShort": "Menu > Configurações > Notificações",
     "free": {
       "title": "O {siteName} é gratuito?",
       "paragraph1": "Sim. O {siteName} pode ser baixado e usado gratuitamente na experiência principal: acompanhar cidades favoritas, comparar fusos horários e consultar linhas do tempo ao longo do dia.",
@@ -219,7 +219,7 @@
     },
     "notifications": {
       "title": "Como ativo as notificações?",
-      "paragraph1": "Abra o menu do aplicativo, vá em Definições e escolha Notificações. A partir daí, você pode ativar lembretes para as cidades e os horários que importam para você.",
+      "paragraph1": "Abra o menu do aplicativo, vá em Configurações e escolha Notificações. A partir daí, você pode ativar lembretes para as cidades e os horários que importam para você.",
       "paragraph2": "Seu dispositivo também pode pedir permissão para notificações. Se elas não aparecerem, verifique nas configurações do sistema se o {siteName} tem permissão para enviar alertas."
     }
   },
@@ -237,7 +237,7 @@
       "localDataText2": "Os dados locais não são um backup de conta. Limpar o armazenamento do navegador, excluir o aplicativo ou redefinir o dispositivo pode apagar essas preferências.",
       "analyticsTitle": "Estatísticas do site",
       "analyticsText1": "O site usa o Cloudflare Web Analytics para contar as visitas: quais páginas são abertas, de onde vêm os visitantes (por exemplo, de um buscador), o navegador, o tipo de dispositivo e o país, além da velocidade de carregamento das páginas. O serviço não usa cookies nem armazenamento local e não rastreia você em outros sites.",
-      "analyticsEventsText": "Para entender quais recursos são usados, o site também envia eventos anônimos ao PostHog (servidores na UE): por exemplo, que uma página foi aberta, que uma reunião foi adicionada a uma agenda ou que o botão da App Store foi clicado. Os eventos não estão ligados a nenhuma pessoa e não contêm títulos de reuniões nem outro texto que você digita. Para isso, nada é salvo no seu dispositivo. O PostHog não recebe seu endereço IP, apenas o país, determinado pela Cloudflare.",
+      "analyticsEventsText": "Para entender quais recursos são usados, o site também envia eventos anônimos ao PostHog (servidores na UE): por exemplo, que uma página foi aberta, que uma reunião foi adicionada a uma agenda ou que o botão da App Store foi clicado. Os eventos não estão ligados a nenhuma pessoa e não contêm títulos de reuniões nem outro texto que você digitar. Para isso, nada é salvo no seu dispositivo. O PostHog não recebe seu endereço IP, apenas o país, determinado pela Cloudflare.",
       "analyticsText2": "Só olhamos esses dados em conjunto, para entender como o site é usado e melhorá-lo.",
       "meetingLinksTitle": "Links de reuniões",
       "meetingLinksText": "Um link de reunião contém a própria reunião: o título, o horário e as cidades fazem parte do endereço. Qualquer pessoa com o link pode vê-los, então compartilhe-o apenas com as pessoas a quem a reunião se destina. Nosso servidor lê o link apenas para mostrar a reunião e sua prévia nos aplicativos de mensagens, e não o armazena.",
@@ -286,7 +286,7 @@
       "grid": {
         "title": "Planejador — TimeCross",
         "description": "Compare os horários das cidades, selecione um período para a reunião e adicione à agenda ou compartilhe um link.",
-        "ogTitle": "TimeCross Planejador",
+        "ogTitle": "Planejador do TimeCross",
         "ogDescription": "Planeje entre fusos horários, crie eventos e compartilhe os horários selecionados."
       },
       "privacy": {
@@ -315,13 +315,19 @@
       },
       "timeZoneConverter": {
         "title": "Conversor de fusos horários: converta a hora entre cidades — TimeCross",
-        "description": "Conversor de fusos horários grátis: escolha uma cidade, data e hora e veja o mesmo momento em todas as cidades que você precisa. Considera o horário de verão e a mudança de dia.",
+        "description": "Conversor de fusos horários grátis: escolha uma cidade, uma data e um horário e veja o mesmo momento em todas as cidades de que você precisa. Leva em conta o horário de verão e a mudança de dia.",
         "ogTitle": "Conversor de fusos horários TimeCross",
         "ogDescription": "Escolha uma cidade, uma data e um horário e veja o mesmo momento nas suas cidades e fusos horários."
       },
+      "zoneConversion": {
+        "title": "{from} para {to}: converter {fromName} para {toName} — TimeCross",
+        "description": "{difference} Converta qualquer horário de {from} para {to} e veja cada hora do dia nos dois fusos, com o horário de verão.",
+        "ogTitle": "{from} para {to}",
+        "ogDescription": "{difference} Converta qualquer horário de {from} para {to} e veja cada hora do dia nos dois fusos, com o horário de verão."
+      },
       "hourClock": {
         "title": "Relógio de 24 horas: tabela de conversão para o formato de 12 horas — TimeCross",
-        "description": "Converta a hora do formato de 24 horas para o de 12 horas (AM e PM) e vice-versa. Tabela das 24 horas com o jeito de dizer cada uma, mais meia-noite, meio-dia e hora militar.",
+        "description": "Converta a hora do formato de 24 horas para o de 12 horas (AM e PM) e vice-versa. Tabela das 24 horas com o jeito de dizer cada uma, além de meia-noite, meio-dia e hora militar explicados.",
         "ogTitle": "TimeCross: relógio de 24 horas",
         "ogDescription": "Todas as horas do dia nos formatos de 24 e de 12 horas, com um conversor rápido."
       },
@@ -365,7 +371,7 @@
     "personalClockText": "Mantenha uma lista enxuta de lugares em vez de procurar numa tabela enorme de fusos horários. O TimeCross ajuda a ordenar, renomear e comparar as cidades que realmente importam.",
     "compareCitiesTitle": "Hoje, amanhã e diferenças de horário num relance",
     "compareCitiesText": "Os marcadores de dia e as diferenças relativas ajudam a ver onde já é amanhã, quando alguém provavelmente está acordado e quantas horas separam duas cidades.",
-    "nextTitle": "Conheça mais ferramentas de horário",
+    "nextTitle": "Conheça outras ferramentas",
     "gridLink": "Planejador",
     "citiesLink": "Cidades"
   },
@@ -376,10 +382,10 @@
     "previewTitle": "Experimente o planejador em linha do tempo",
     "previewText": "A linha do tempo alinha os horários das cidades para você ver hoje, ontem e amanhã sem fazer contas de fuso horário.",
     "compareTitle": "Compare cidades antes de enviar o convite",
-    "compareText": "Veja em que parte do dia está cada cidade e não precise adivinhar se um horário é cedo demais, tarde demais ou já amanhã.",
+    "compareText": "Veja em que parte do dia está cada cidade, sem precisar adivinhar se um horário é cedo demais, tarde demais ou já é amanhã.",
     "planTitle": "Planeje pensando nas pessoas, não nas diferenças de horário",
     "planText": "Dê às cidades nomes de clientes, amigos, família ou rotinas e mantenha os lugares importantes numa ordem clara.",
-    "nextTitle": "Conheça mais ferramentas de horário",
+    "nextTitle": "Conheça outras ferramentas",
     "gridLink": "Planejador",
     "worldClockLink": "Relógio mundial"
   },
@@ -473,7 +479,7 @@
         "text": "O fuso horário de uma cidade, como Londres ou Nova York, pode mudar de diferença ao longo do ano por causa do horário de verão. Uma diferença fixa, como UTC+3, nunca muda."
       }
     },
-    "nextTitle": "Conheça mais ferramentas de horário",
+    "nextTitle": "Conheça outras ferramentas",
     "worldClockLink": "Relógio mundial",
     "meetingPlannerLink": "Planejador de reuniões",
     "converterLink": "Conversor de horário",
@@ -551,7 +557,7 @@
         "text": "Hora militar é o formato de 24 horas escrito sem dois-pontos e muitas vezes seguido de “horas”: 1600 horas é 16:00, ou 4:00 PM. É usada pelas forças armadas, pela aviação e por hospitais para evitar confusão entre AM e PM."
       }
     },
-    "nextTitle": "Conheça mais ferramentas de horário",
+    "nextTitle": "Conheça outras ferramentas",
     "timePage": {
       "heading": "{hour24} horas é que horas? {spoken} ({time12})",
       "allHours": "Todas as horas",
@@ -566,7 +572,7 @@
     "changesTitle": "A diferença em {year}",
     "changesNone": "A diferença é de {difference} o ano inteiro.",
     "changesRange": "Ao longo do ano a diferença varia entre {min} e {max}.",
-    "changesWhy": "Ela muda porque as duas cidades mudam o relógio em datas diferentes, ou só uma delas muda.",
+    "changesWhy": "Isso acontece porque as duas cidades adiantam e atrasam o relógio em datas diferentes, ou só uma delas faz isso.",
     "columnPeriod": "Datas",
     "columnDifference": "Diferença",
     "periodRange": "{start} – {end}",
@@ -598,5 +604,33 @@
   "notFound": {
     "title": "Página não encontrada",
     "text": "A página que você procura não existe ou foi movida. Confira o endereço ou abra uma destas páginas:"
+  },
+  "zoneNames": {
+    "utc": "Tempo Universal Coordenado",
+    "gmt": "Horário de Greenwich",
+    "est": "Horário do Leste dos EUA",
+    "cst": "Horário Central dos EUA",
+    "mst": "Horário das Montanhas dos EUA",
+    "pst": "Horário do Pacífico dos EUA",
+    "cet": "Horário da Europa Central",
+    "eet": "Horário da Europa Oriental",
+    "msk": "Horário de Moscou",
+    "ist": "Horário da Índia",
+    "sgt": "Horário de Singapura",
+    "jst": "Horário do Japão",
+    "aest": "Horário do Leste da Austrália",
+    "brt": "Horário de Brasília"
+  },
+  "zoneConversion": {
+    "title": "Converter {from} para {to}",
+    "inputLabel": "Horário em {from}",
+    "tableTitle": "Cada hora em {from} e em {to}",
+    "changesWhy": "Isso acontece quando {from} ou {to} entra ou sai do horário de verão. Os nomes nesta página são os do horário padrão; os horários seguem o relógio local.",
+    "otherTitle": "Outras conversões de fuso horário",
+    "popularTitle": "Conversões de fuso horário populares",
+    "link": "{from} para {to}",
+    "from": "Fuso de origem",
+    "to": "Fuso de destino",
+    "compareTitle": "Converter outros fusos horários"
   }
 }

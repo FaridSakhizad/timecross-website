@@ -319,6 +319,12 @@
         "ogTitle": "TimeCross Zeitzonen-Konverter",
         "ogDescription": "Wähle Stadt, Datum und Uhrzeit und sieh denselben Moment in deinen Städten und Zeitzonen."
       },
+      "zoneConversion": {
+        "title": "{from} in {to} umrechnen: {fromName} in {toName} — TimeCross",
+        "description": "{difference} Rechne jede Uhrzeit von {from} in {to} um und sieh jede Stunde des Tages in beiden Zeitzonen, mit Sommerzeit.",
+        "ogTitle": "{from} in {to}",
+        "ogDescription": "{difference} Rechne jede Uhrzeit von {from} in {to} um und sieh jede Stunde des Tages in beiden Zeitzonen, mit Sommerzeit."
+      },
       "hourClock": {
         "title": "24-Stunden-Format: Umrechnungstabelle ins 12-Stunden-Format — TimeCross",
         "description": "Rechnen Sie die Uhrzeit vom 24-Stunden-Format ins 12-Stunden-Format mit AM/PM um und zurück. Eine Tabelle aller 24 Stunden mit der gesprochenen Form, dazu Mitternacht, Mittag und Militärzeit.",
@@ -598,5 +604,33 @@
   "notFound": {
     "title": "Seite nicht gefunden",
     "text": "Die gesuchte Seite gibt es nicht oder sie wurde verschoben. Prüfe die Adresse oder öffne eine dieser Seiten:"
+  },
+  "zoneNames": {
+    "utc": "Koordinierte Weltzeit",
+    "gmt": "Greenwich-Zeit",
+    "est": "Ostküstenzeit (USA)",
+    "cst": "Zentralzeit (USA)",
+    "mst": "Gebirgszeit (USA)",
+    "pst": "Pazifikzeit (USA)",
+    "cet": "Mitteleuropäische Zeit",
+    "eet": "Osteuropäische Zeit",
+    "msk": "Moskauer Zeit",
+    "ist": "Indische Zeit",
+    "sgt": "Singapur-Zeit",
+    "jst": "Japanische Zeit",
+    "aest": "Ostaustralische Zeit",
+    "brt": "Brasília-Zeit"
+  },
+  "zoneConversion": {
+    "title": "{from} in {to} umrechnen",
+    "inputLabel": "Uhrzeit in {from}",
+    "tableTitle": "Jede Stunde in {from} und {to}",
+    "changesWhy": "Er ändert sich, wenn {from} oder {to} auf Sommerzeit umstellt oder zurück: Die Namen auf der Seite folgen der Normalzeit, die Uhrzeiten der Uhr.",
+    "otherTitle": "Andere Zeitzonen umrechnen",
+    "popularTitle": "Beliebte Zeitzonen-Umrechnungen",
+    "link": "{from} in {to}",
+    "from": "Von Zeitzone",
+    "to": "In Zeitzone",
+    "compareTitle": "Andere Zeitzonen umrechnen"
   }
 }

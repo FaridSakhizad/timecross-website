@@ -319,6 +319,12 @@
         "ogTitle": "Conversor de zonas horarias TimeCross",
         "ogDescription": "Elige una ciudad, fecha y hora, y ve el mismo momento en tus ciudades y zonas horarias."
       },
+      "zoneConversion": {
+        "title": "{from} a {to}: convertir {fromName} a {toName} — TimeCross",
+        "description": "{difference} Convierte cualquier hora de {from} a {to} y consulta cada hora del día en ambas zonas, con el horario de verano.",
+        "ogTitle": "{from} a {to}",
+        "ogDescription": "{difference} Convierte cualquier hora de {from} a {to} y consulta cada hora del día en ambas zonas, con el horario de verano."
+      },
       "hourClock": {
         "title": "Reloj de 24 horas: tabla de conversión al formato de 12 horas — TimeCross",
         "description": "¿Qué hora son las 16 horas? Convierte la hora del formato de 24 horas al de 12 horas (a. m. y p. m.) y al revés. Tabla de las 24 horas con cómo se dice cada una.",
@@ -598,5 +604,33 @@
   "notFound": {
     "title": "Página no encontrada",
     "text": "La página que buscas no existe o se ha movido. Revisa la dirección o abre una de estas páginas:"
+  },
+  "zoneNames": {
+    "utc": "Tiempo universal coordinado",
+    "gmt": "Hora del meridiano de Greenwich",
+    "est": "Hora del Este (EE. UU.)",
+    "cst": "Hora del Centro (EE. UU.)",
+    "mst": "Hora de la Montaña (EE. UU.)",
+    "pst": "Hora del Pacífico (EE. UU.)",
+    "cet": "Hora de Europa Central",
+    "eet": "Hora de Europa del Este",
+    "msk": "Hora de Moscú",
+    "ist": "Hora de la India",
+    "sgt": "Hora de Singapur",
+    "jst": "Hora de Japón",
+    "aest": "Hora del Este de Australia",
+    "brt": "Hora de Brasilia"
+  },
+  "zoneConversion": {
+    "title": "Convertir {from} a {to}",
+    "inputLabel": "Hora en {from}",
+    "tableTitle": "Cada hora en {from} y en {to}",
+    "changesWhy": "Cambia cuando {from} o {to} pasa al horario de verano o vuelve: los nombres de la página siguen la hora estándar, las horas siguen el reloj.",
+    "otherTitle": "Otras conversiones de zona horaria",
+    "popularTitle": "Conversiones de zona horaria populares",
+    "link": "{from} a {to}",
+    "from": "Zona de origen",
+    "to": "Zona de destino",
+    "compareTitle": "Convertir otras zonas horarias"
   }
 }

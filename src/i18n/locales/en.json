@@ -331,6 +331,12 @@
         "ogTitle": "TimeCross Time Zone Converter",
         "ogDescription": "Pick a city, date, and time, then see the same moment across your saved cities and time zones."
       },
+      "zoneConversion": {
+        "title": "{from} to {to}: convert {fromName} to {toName} — TimeCross",
+        "description": "{difference} Convert any time from {from} to {to} and see every hour of the day in both, with daylight saving time.",
+        "ogTitle": "{from} to {to}",
+        "ogDescription": "{difference} Convert any time from {from} to {to} and see every hour of the day in both, with daylight saving time."
+      },
       "hourClock": {
         "title": "24-Hour Clock: 24-Hour to 12-Hour Time Conversion Table — TimeCross",
         "description": "Convert 24-hour time to 12-hour AM/PM time and back. A table of all 24 hours with how each one is said, plus midnight, noon and military time explained.",
@@ -598,5 +604,33 @@
   "notFound": {
     "title": "Page not found",
     "text": "The page you are looking for doesn't exist or has moved. Check the address or open one of these pages:"
+  },
+  "zoneNames": {
+    "utc": "Coordinated Universal Time",
+    "gmt": "Greenwich Mean Time",
+    "est": "US Eastern Time",
+    "cst": "US Central Time",
+    "mst": "US Mountain Time",
+    "pst": "US Pacific Time",
+    "cet": "Central European Time",
+    "eet": "Eastern European Time",
+    "msk": "Moscow Time",
+    "ist": "India Standard Time",
+    "sgt": "Singapore Time",
+    "jst": "Japan Standard Time",
+    "aest": "Australian Eastern Time",
+    "brt": "Brasília Time"
+  },
+  "zoneConversion": {
+    "title": "{from} to {to} converter",
+    "inputLabel": "Time in {from}",
+    "tableTitle": "Every hour in {from} and {to}",
+    "changesWhy": "It changes when {from} or {to} switches to or from daylight saving time: the page names follow the standard time, the times follow the clocks.",
+    "otherTitle": "Other time zone conversions",
+    "popularTitle": "Popular time zone conversions",
+    "link": "{from} to {to}",
+    "from": "From time zone",
+    "to": "To time zone",
+    "compareTitle": "Convert other time zones"
   }
 }

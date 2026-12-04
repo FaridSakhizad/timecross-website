@@ -319,6 +319,12 @@
         "ogTitle": "Convertisseur de fuseaux horaires TimeCross",
         "ogDescription": "Choisissez une ville, une date et une heure, puis voyez le même moment dans vos villes et fuseaux horaires."
       },
+      "zoneConversion": {
+        "title": "{from} en {to} : convertir {fromName} en {toName} — TimeCross",
+        "description": "{difference} Convertissez n’importe quelle heure de {from} en {to} et voyez chaque heure de la journée dans les deux fuseaux, heure d’été comprise.",
+        "ogTitle": "{from} en {to}",
+        "ogDescription": "{difference} Convertissez n’importe quelle heure de {from} en {to} et voyez chaque heure de la journée dans les deux fuseaux, heure d’été comprise."
+      },
       "hourClock": {
         "title": "Format 24 heures : tableau de conversion au format 12 heures — TimeCross",
         "description": "Convertissez l’heure du format 24 heures au format 12 heures (AM/PM) et inversement. Un tableau des 24 heures avec la façon de dire chacune, plus minuit, midi et l’heure militaire.",
@@ -598,5 +604,33 @@
   "notFound": {
     "title": "Page introuvable",
     "text": "La page que vous cherchez n'existe pas ou a été déplacée. Vérifiez l'adresse ou ouvrez l'une de ces pages :"
+  },
+  "zoneNames": {
+    "utc": "Temps universel coordonné",
+    "gmt": "Temps moyen de Greenwich",
+    "est": "Heure de l’Est (États-Unis)",
+    "cst": "Heure du Centre (États-Unis)",
+    "mst": "Heure des Rocheuses (États-Unis)",
+    "pst": "Heure du Pacifique (États-Unis)",
+    "cet": "Heure d’Europe centrale",
+    "eet": "Heure d’Europe de l’Est",
+    "msk": "Heure de Moscou",
+    "ist": "Heure de l’Inde",
+    "sgt": "Heure de Singapour",
+    "jst": "Heure du Japon",
+    "aest": "Heure de l’Est de l’Australie",
+    "brt": "Heure de Brasilia"
+  },
+  "zoneConversion": {
+    "title": "Convertir {from} en {to}",
+    "inputLabel": "Heure en {from}",
+    "tableTitle": "Chaque heure en {from} et en {to}",
+    "changesWhy": "Il change quand {from} ou {to} passe à l’heure d’été ou en revient : les noms de la page suivent l’heure normale, les heures suivent l’horloge.",
+    "otherTitle": "Autres conversions de fuseaux",
+    "popularTitle": "Conversions de fuseaux horaires populaires",
+    "link": "{from} en {to}",
+    "from": "Fuseau de départ",
+    "to": "Fuseau d’arrivée",
+    "compareTitle": "Convertir d’autres fuseaux"
   }
 }

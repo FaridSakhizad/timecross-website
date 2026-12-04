@@ -113,7 +113,12 @@ export function getReversedCityPair(slug: string) {
 
 /** How many minutes the second city is ahead of the first one; negative when it is behind. */
 export function getDifferenceMinutes([first, second]: readonly [CityId, CityId], date: Date) {
-  return getTimeZoneOffsetMinutes(CITIES[second].timezone, date) - getTimeZoneOffsetMinutes(CITIES[first].timezone, date);
+  return getTimezoneDifferenceMinutes([CITIES[first].timezone, CITIES[second].timezone], date);
+}
+
+/** The same for two time zones: how many minutes the second one is ahead of the first one. */
+export function getTimezoneDifferenceMinutes([first, second]: readonly [string, string], date: Date) {
+  return getTimeZoneOffsetMinutes(second, date) - getTimeZoneOffsetMinutes(first, date);
 }
 
 export type DifferencePeriod = {
@@ -162,14 +167,19 @@ function getOffsetChanges(timezone: string, year: number) {
  * The periods of a year with the same difference: one for a pair without daylight saving time,
  * three or more when the cities switch their clocks on different dates, or only one of them does.
  */
-export function getDifferencePeriods(cities: readonly [CityId, CityId], year: number): DifferencePeriod[] {
+export function getDifferencePeriods([first, second]: readonly [CityId, CityId], year: number): DifferencePeriod[] {
+  return getTimezoneDifferencePeriods([CITIES[first].timezone, CITIES[second].timezone], year);
+}
+
+/** The same for two time zones. */
+export function getTimezoneDifferencePeriods(timezones: readonly [string, string], year: number): DifferencePeriod[] {
   const yearStart = Date.UTC(year, 0, 1);
   const yearEnd = Date.UTC(year + 1, 0, 1);
-  const changes = [...new Set(cities.flatMap((cityId) => getOffsetChanges(CITIES[cityId].timezone, year)))]
+  const changes = [...new Set(timezones.flatMap((timezone) => getOffsetChanges(timezone, year)))]
     .sort((left, right) => left - right);
   const starts = [yearStart, ...changes]
-    .map((start) => ({ start, minutes: getDifferenceMinutes(cities, new Date(start)) }))
-    // Both cities switching their clocks at the same moment changes nothing.
+    .map((start) => ({ start, minutes: getTimezoneDifferenceMinutes(timezones, new Date(start)) }))
+    // Both switching their clocks at the same moment changes nothing.
     .filter((period, index, all) => period.minutes !== all[index - 1]?.minutes);
 
   return starts.map(({ start, minutes }, index) => ({

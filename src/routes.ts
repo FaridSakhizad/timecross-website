@@ -5,6 +5,7 @@
  */
 import { HOUR_PAGE_TIMES, getHourPagePath, getHourPagePathSlug, getHourPageTime } from './hourClockPages.ts';
 import { getCityPair, getCityPairs, getReversedCityPair } from './timeDifference.ts';
+import { getZoneConversion, getZoneConversions } from './timeZoneConversions.ts';
 
 export type PageWidget = 'cities' | 'timelineGrid' | 'timeZoneConverter';
 
@@ -85,6 +86,12 @@ export const PAGES = {
     isIndexed: true,
     widgets: [],
   },
+  zoneConversion: {
+    path: '/time-zone-converter/:conversion',
+    seoKey: 'zoneConversion',
+    isIndexed: true,
+    widgets: [],
+  },
   timeDifference: {
     path: '/time-difference/:pair',
     seoKey: 'timeDifference',
@@ -112,6 +119,17 @@ export type Page = (typeof PAGES)[PageId];
 export const PAGE_IDS = Object.keys(PAGES) as PageId[];
 
 const TIME_DIFFERENCE_PATH = '/time-difference/';
+const ZONE_CONVERSION_PATH = '/time-zone-converter/';
+
+/** Path of a time zone conversion page: '/time-zone-converter/est-to-pst'. */
+export function getZoneConversionPath(slug: string) {
+  return `${ZONE_CONVERSION_PATH}${slug}`;
+}
+
+/** The conversion slug of a time zone conversion path, or null for another path. */
+export function getZoneConversionPathSlug(pagePath: string) {
+  return pagePath.startsWith(ZONE_CONVERSION_PATH) ? pagePath.slice(ZONE_CONVERSION_PATH.length) : null;
+}
 
 /** Path of a time difference page: '/time-difference/madrid-mexico-city'. */
 export function getTimeDifferencePath(slug: string) {
@@ -133,6 +151,10 @@ export function getPagePaths(pageId: PageId): string[] {
     return HOUR_PAGE_TIMES.map(getHourPagePath);
   }
 
+  if (pageId === 'zoneConversion') {
+    return getZoneConversions().map((conversion) => getZoneConversionPath(conversion.slug));
+  }
+
   return [PAGES[pageId].path];
 }
 
@@ -142,6 +164,12 @@ export function getPageIdByPath(pagePath: string): PageId | null {
 
   if (slug !== null) {
     return getCityPair(slug) ? 'timeDifference' : null;
+  }
+
+  const conversionSlug = getZoneConversionPathSlug(pagePath);
+
+  if (conversionSlug !== null) {
+    return getZoneConversion(conversionSlug) ? 'zoneConversion' : null;
   }
 
   const timeSlug = getHourPagePathSlug(pagePath);

@@ -26,6 +26,7 @@ import TermsOfUsePage from './pages/TermsOfUsePage';
 import TimeDifferencePage from './pages/TimeDifferencePage';
 import TimeZoneConverterPage from './pages/TimeZoneConverterPage';
 import WorldClockPage from './pages/WorldClockPage';
+import ZoneConversionPage from './pages/ZoneConversionPage';
 import { PAGES, PAGE_IDS, type PageId } from './routes';
 import { getStoredLanguageSetting } from './settings';
 
@@ -87,6 +88,7 @@ const PAGE_COMPONENTS: Record<PageId, ComponentType> = {
   timeZoneConverter: TimeZoneConverterPage,
   hourClock: HourClockPage,
   hourClockTime: HourClockPage,
+  zoneConversion: ZoneConversionPage,
   timeDifference: TimeDifferencePage,
   privacy: PrivacyPolicyPage,
   terms: TermsOfUsePage,

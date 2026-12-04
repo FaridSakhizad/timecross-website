@@ -27,6 +27,7 @@ import {
   getCanonicalPagePath,
   getPageIdByPath,
   getTimeDifferenceSlug,
+  getZoneConversionPathSlug,
   type Page,
 } from './routes';
 import { isSupportedLanguage, type AppLanguage, type StoredCity } from './settings';
@@ -35,8 +36,10 @@ import {
   getDifferenceSentence,
   getPairCityNames,
   getTimeDifferenceFaq,
+  getZoneDifferenceSentence,
   type PairTextContext,
 } from './timeDifferenceTexts';
+import { ZONES, getZoneConversion } from './timeZoneConversions';
 
 type SeoJsonLdSchema = { id: string; value: unknown };
 
@@ -110,8 +113,30 @@ export function getHourPageTextValues(language: AppLanguage, time: HourPageTime)
   };
 }
 
-/** What the SEO texts of a page fill in: a time, or the cities and the current difference of a pair. */
+/** The conversion of a time zone conversion page, or null for another path. */
+function getPageZoneConversion(pagePath: string) {
+  const slug = getZoneConversionPathSlug(pagePath);
+
+  return slug === null ? null : getZoneConversion(slug);
+}
+
+/** What the SEO texts of a page fill in: a time, two zones, or the cities and the difference of a pair. */
 function getSeoTextValues(language: AppLanguage, pagePath: string): TranslationValues | undefined {
+  const conversion = getPageZoneConversion(pagePath);
+
+  if (conversion) {
+    const [from, to] = conversion.zones;
+    const t = (key: TranslationKey, values?: TranslationValues) => translate(language, key, values);
+
+    return {
+      from: ZONES[from].standard,
+      to: ZONES[to].standard,
+      fromName: t(`zoneNames.${from}`),
+      toName: t(`zoneNames.${to}`),
+      difference: getZoneDifferenceSentence(t, language, conversion.zones, new Date()),
+    };
+  }
+
   const timeSlug = getHourPagePathSlug(pagePath);
   const time = timeSlug === null ? null : getHourPageTime(timeSlug);
 
@@ -159,7 +184,7 @@ export function getSeoMetadata(language: AppLanguage, pagePath: string) {
   // A page with a canonical elsewhere stays indexable, so search engines follow the canonical.
   const isIndexable = isIndexed || hasCanonicalElsewhere;
   // A pair nobody searches for, reached by its URL: a page for people, not for the index.
-  const isUnlistedPair = getPagePair(pagePath)?.isListed === false;
+  const isUnlistedPair = getPagePair(pagePath)?.isListed === false || getPageZoneConversion(pagePath)?.isListed === false;
 
   return {
     canonicalUrl,

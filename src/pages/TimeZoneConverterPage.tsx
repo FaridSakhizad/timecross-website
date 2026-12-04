@@ -10,9 +10,10 @@ import Seo from '../components/Seo';
 import { usePreferences } from '../hooks/usePreferences';
 import { useI18n, type TranslationKey } from '../i18n';
 import { getCanonicalLanguagePath } from '../i18n/languageRouting';
-import { PAGES, getTimeDifferencePath } from '../routes';
+import { PAGES, getTimeDifferencePath, getZoneConversionPath } from '../routes';
 import { getCityPairs } from '../timeDifference';
 import { getPairCityNames } from '../timeDifferenceTexts';
+import { ZONES, getZoneConversions } from '../timeZoneConversions';
 import { formatClockTime, getRelativeDayMarker } from '../utils/time';
 
 import { getEnabledExamples, getExampleDate } from './converterExamples';
@@ -190,6 +191,24 @@ export default function TimeZoneConverterPage() {
             </div>
           </section>
         )}
+
+        <section className="section timeZoneConverterPairs">
+          <div className="container timeZoneConverterPairs-container">
+            <h2 className="section-title">{t('zoneConversion.popularTitle')}</h2>
+            <ul className="timeZoneConverterPairs-list">
+              {getZoneConversions().map((conversion) => (
+                <li key={conversion.slug}>
+                  <a
+                    className="timeZoneConverterLinks-link"
+                    href={getCanonicalLanguagePath(language, getZoneConversionPath(conversion.slug))}
+                  >
+                    {t('zoneConversion.link', { from: ZONES[conversion.zones[0]].standard, to: ZONES[conversion.zones[1]].standard })}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
 
         <section className="section timeZoneConverterPairs">
           <div className="container timeZoneConverterPairs-container">

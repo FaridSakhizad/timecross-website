@@ -9,9 +9,11 @@ import type { AppLanguage } from './settings';
 import {
   getDifferenceMinutes,
   getDifferencePeriods,
+  getTimezoneDifferenceMinutes,
   getWorkingOverlap,
   type CityPair,
 } from './timeDifference';
+import { ZONES, type ZoneId } from './timeZoneConversions';
 import { formatClockTime, formatHourDuration } from './utils/time';
 
 type Translate = (key: TranslationKey, values?: TranslationValues) => string;
@@ -46,6 +48,22 @@ export function getDifferenceSentence({ t, language, pair, now }: PairTextContex
   return t('timeDifference.ahead', {
     ahead: minutes > 0 ? cityB : cityA,
     behind: minutes > 0 ? cityA : cityB,
+    difference: formatHours(language, minutes),
+  });
+}
+
+/** "UTC is 5 hours ahead of EST.": the same sentence for two time zones, by the names in the URL. */
+export function getZoneDifferenceSentence(t: Translate, language: AppLanguage, zones: readonly [ZoneId, ZoneId], now: Date) {
+  const [from, to] = [ZONES[zones[0]], ZONES[zones[1]]];
+  const minutes = getTimezoneDifferenceMinutes([from.timezone, to.timezone], now);
+
+  if (minutes === 0) {
+    return t('timeDifference.same', { cityA: from.standard, cityB: to.standard });
+  }
+
+  return t('timeDifference.ahead', {
+    ahead: minutes > 0 ? to.standard : from.standard,
+    behind: minutes > 0 ? from.standard : to.standard,
     difference: formatHours(language, minutes),
   });
 }
