@@ -132,6 +132,10 @@
     &::before {
       background-color: rgba(var(--accent-color-2), 1);
     }
+
+    * {
+      color: rgba(var(--accent-color-2), 1);
+    }
   }
 
   &[disabled],

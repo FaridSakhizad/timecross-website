@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { buildGridCalendarEvent, buildOutlookCalendarUrl, getGridSlotRanges, getGridSelectionBounds, getHourCellSlots, getMeetingSlots, getFrameSidePadding, getMeetingSpan, getWholeHourSlots, gridSlotKey, moveSlotsByDays, intersectsSelection, isGridHourSelected, resizeGridSelection, resizeGridSelectionRect } from '../src/components/TimelineGrid/shared/gridSelection.ts';
+import { buildGridCalendarEvent, buildOutlookCalendarUrl, getGridSlotRanges, getGridSelectionBounds, getHourCellSlots, getMeetingSlots, getFrameSidePadding, getMeetingSpan, getWholeHourSlots, gridSlotKey, moveGridSelection, moveGridSelectionRect, moveSlotsByDays, intersectsSelection, isGridHourSelected, resizeGridSelection, resizeGridSelectionRect } from '../src/components/TimelineGrid/shared/gridSelection.ts';
 
 import { slotsOf } from './support/gridSlots.mjs';
 
 const hour = 3600000;
 const start = Date.parse('2026-10-23T16:00:00Z');
-// `count` whole hours of a row, as the half-hour slots a selection is made of.
+// `count` whole hours of a row, as the quarter-hour slots a selection is made of.
 const selected = (rowId, count = 3, first = start) => slotsOf(Array.from({ length: count }, (_, i) => ({ rowId, start: first + i * hour })));
 const cities = [
   { id: 'ny', name: 'New York', timezone: 'America/New_York' },
@@ -216,16 +216,16 @@ test('a meeting for no one has its span but no hours and no calendar event', () 
   assert.equal(getMeetingSpan([]), null);
 });
 
-test('an hour\'s cell is two halves of its width, which keep the cell\'s other fields', () => {
+test('an hour\'s cell is four quarters of its width, which keep the cell\'s other fields', () => {
   const cell = { element: 'td', slot: { rowId: 'ny', start }, rect: { left: 100, right: 164, top: 0, bottom: 64 }, rowTop: 0, rowBottom: 70 };
-  const halves = getHourCellSlots(cell);
+  const quarters = getHourCellSlots(cell);
 
-  assert.deepEqual(halves.map((half) => half.slot.start), [start, start + hour / 2]);
-  assert.deepEqual(halves.map((half) => [half.rect.left, half.rect.right]), [[100, 132], [132, 164]]);
-  assert.ok(halves.every((half) => half.element === 'td' && half.rowBottom === 70));
+  assert.deepEqual(quarters.map((quarter) => quarter.slot.start), [0, 1, 2, 3].map((index) => start + index * hour / 4));
+  assert.deepEqual(quarters.map((quarter) => [quarter.rect.left, quarter.rect.right]), [[100, 116], [116, 132], [132, 148], [148, 164]]);
+  assert.ok(quarters.every((quarter) => quarter.element === 'td' && quarter.rowBottom === 70));
 });
 
-test('an hour\'s cell shows as selected when either of its halves is', () => {
+test('an hour\'s cell shows as selected when any of its quarters is', () => {
   const keys = new Set([gridSlotKey({ rowId: 'ny', start: start + hour / 2 })]);
 
   assert.equal(isGridHourSelected(keys, 'ny', start), true);
@@ -234,7 +234,7 @@ test('an hour\'s cell shows as selected when either of its halves is', () => {
 });
 
 test('a meeting can start and end at half past: 16:30 – 17:30', () => {
-  const halves = selected('ny', 2).slice(1, -1);
+  const halves = selected('ny', 2).slice(2, -2);
 
   assert.deepEqual(getGridSlotRanges(halves), [{ rowId: 'ny', start: start + hour / 2, end: start + 1.5 * hour }]);
 
@@ -256,6 +256,33 @@ test('a drawn frame takes every half of each hour it touches, in the cells\' ord
 
   assert.deepEqual(getWholeHourSlots(cells, touched), selected('ny', 2));
   assert.deepEqual(getWholeHourSlots(cells, []), []);
+});
+
+test('a moved frame keeps its cities and length, a quarter at a time, within the grid', () => {
+  const cells = ['ny', 'lon'].flatMap((rowId, row) => [0, 1, 2, 3].flatMap((col) => getHourCellSlots({
+    slot: { rowId, start: start + col * hour },
+    rect: { left: col * 74, right: col * 74 + 64, top: row * 100, bottom: row * 100 + 64 },
+    rowTop: row * 100,
+    rowBottom: row * 100 + 100,
+  })));
+  // 16:00 – 17:15 in New York.
+  const initial = selected('ny', 2).slice(0, 5);
+  const shifted = (delta) => initial.map((slot) => ({ rowId: slot.rowId, start: slot.start + delta }));
+
+  // An hour along: 17:00 – 18:15.
+  assert.deepEqual(moveGridSelection(cells, initial, 74), shifted(hour));
+  // A quarter: the nearest quarter's left edge, 16 pixels on.
+  assert.deepEqual(moveGridSelection(cells, initial, 18), shifted(hour / 4));
+  // Held at the grid's ends.
+  assert.deepEqual(moveGridSelection(cells, initial, -500), initial);
+  assert.deepEqual(moveGridSelection(cells, initial, 1000), shifted(2 * hour + 3 * hour / 4));
+  assert.deepEqual(moveGridSelection(cells, [], 74), []);
+
+  const limits = { left: 0, right: 286, top: 0, bottom: 200 };
+
+  assert.deepEqual(moveGridSelectionRect({ left: 10, right: 100, top: 0, bottom: 200 }, limits, 50), { left: 60, right: 150, top: 0, bottom: 200 });
+  assert.deepEqual(moveGridSelectionRect({ left: 10, right: 100, top: 0, bottom: 200 }, limits, -50), { left: 0, right: 90, top: 0, bottom: 200 });
+  assert.deepEqual(moveGridSelectionRect({ left: 10, right: 100, top: 0, bottom: 200 }, limits, 500), { left: 196, right: 286, top: 0, bottom: 200 });
 });
 
 test('a frame stands out into the gaps at whole hours and sits on the middle of a cell at half past', () => {

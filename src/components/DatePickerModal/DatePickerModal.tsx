@@ -15,6 +15,8 @@ import { DayPicker } from 'react-day-picker';
 import type { AppLanguage } from '../../settings';
 import Modal from '../Modal';
 
+import { getDatePickerRange } from './datePickerRange';
+
 type DatePickerModalProps = {
   dateLabel: string;
   isOpen: boolean;
@@ -76,6 +78,7 @@ export default function DatePickerModal({
 }: DatePickerModalProps) {
   const selectedDate = useMemo(() => parseDatePickerValue(value), [value]);
   const calendarMonth = selectedDate ?? new Date();
+  const { startMonth, endMonth } = useMemo(() => getDatePickerRange(new Date()), []);
 
   return (
     <Modal
@@ -92,6 +95,8 @@ export default function DatePickerModal({
           locale={DATE_PICKER_LOCALES[language]}
           mode="single"
           defaultMonth={calendarMonth}
+          startMonth={startMonth}
+          endMonth={endMonth}
           navLayout="after"
           selected={selectedDate}
           onSelect={(date) => {

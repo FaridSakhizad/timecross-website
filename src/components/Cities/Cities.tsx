@@ -253,54 +253,75 @@ export default function Cities({
   return (
     <div className={cx('cities', isEditMode && 'isEditing', ...customClassNameList)}>
       <div className="citiesHeader">
-        {showHomeButton && (
-          <Link
-            to={getCanonicalLanguagePath(language)}
-            className="citiesHeaderButton citiesHeaderButton_home"
-            aria-label={t('common.home')}
-          >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-          </Link>
-        )}
+        <div className="citiesHeaderStart">
+          {showHomeButton && (
+            <Link
+              to={getCanonicalLanguagePath(language)}
+              className="citiesHeaderButton citiesHeaderButton_home"
+              aria-label={t('common.home')}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
+            </Link>
+          )}
 
-        <button
-          className={cx('citiesHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
-          type="button"
-          aria-label={t('common.edit')}
-          aria-pressed={isEditMode}
-          onClick={() => setIsEditMode((currentMode) => !currentMode)}
-        >
-          <i className="citiesHeaderButton-icon citiesHeaderButton-icon_edit" />
-        </button>
-        <button
-          className="citiesHeaderButton"
-          type="button"
-          aria-label={t('common.addCity')}
-          onClick={() => setIsAddCityModalOpen(true)}
-        >
-          <i className="citiesHeaderButton-icon citiesHeaderButton-icon_add" />
-        </button>
-
-        {showStandaloneButton && (
-          <Link
-            to={getCanonicalLanguagePath(language, PAGES.cities.path)}
-            className="citiesHeaderButton citiesHeaderButton_cities"
-            aria-label={t('common.openCities')}
-          >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_open" />
-          </Link>
-        )}
-
-        {showHomeButton && (
           <button
-            className="citiesHeaderButton citiesHeaderButton_menu"
+            className={cx('citiesHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
             type="button"
-            aria-label={t('common.menu')}
-            onClick={() => setIsMenuModalOpen(true)}
+            aria-label={t('common.edit')}
+            aria-pressed={isEditMode}
+            onClick={() => setIsEditMode((currentMode) => !currentMode)}
           >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
+            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_edit" />
           </button>
-        )}
+          <button
+            className="citiesHeaderButton"
+            type="button"
+            aria-label={t('common.addCity')}
+            onClick={() => setIsAddCityModalOpen(true)}
+          >
+            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_add" />
+          </button>
+        </div>
+
+        <div className="citiesHeaderMiddle">
+          <button
+            className="citiesHeaderButton"
+            type="button"
+            aria-label={t('cities.resetSelectedTime')}
+            onClick={handleTimeRulerReset}
+            disabled={!isTimeRulerAdjusted}
+          >
+            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_reset" />
+          </button>
+        </div>
+
+        <div className="citiesHeaderEnd">
+          <i className="widgetHeaderControlPlaceholder" />
+
+          {showStandaloneButton && (
+            <Link
+              to={getCanonicalLanguagePath(language, PAGES.cities.path)}
+              className="citiesHeaderButton citiesHeaderButton_cities"
+              aria-label={t('common.openCities')}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_open" />
+            </Link>
+          )}
+
+          {showHomeButton && (
+            <>
+              <i className="widgetHeaderControlPlaceholder" />
+              <button
+                className="citiesHeaderButton citiesHeaderButton_menu"
+                type="button"
+                aria-label={t('common.menu')}
+                onClick={() => setIsMenuModalOpen(true)}
+              >
+                <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
+              </button>
+            </>
+          )}
+        </div>
       </div>
       <div className="citiesListBox scrollControl">
         <DndContext

@@ -25,6 +25,11 @@
     outline: 1px solid rgba(var(--accent-color-2), 1);
     outline-offset: 2px;
   }
+
+  &[disabled] {
+    opacity: 0.5;
+    pointer-events: none;
+  }
 }
 
 .citiesHeaderButton_home {

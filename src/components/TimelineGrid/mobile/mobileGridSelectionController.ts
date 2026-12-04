@@ -10,6 +10,9 @@ import {
   GRID_FRAME_COVERS_USER_HOURS,
   gridSlotKey,
   isGridHourSelected,
+  isSameSelection,
+  moveGridSelection,
+  moveGridSelectionRect,
   resizeGridSelection,
   resizeGridSelectionRect,
   type GridResizeDirection,
@@ -36,6 +39,8 @@ export function attachMobileGridSelection(
   onCommit: (hours: SelectedGridSlot[]) => void,
   onInteractionChange: (active: boolean) => void,
   viewport?: HTMLDivElement,
+  /** The hours a handle being dragged takes in so far, each time they change: the card shows them before the release. */
+  onPreview?: (hours: SelectedGridSlot[]) => void,
 ) {
   const root = frame.parentElement!;
   const snapAnimation = createGridSelectionSnapAnimation(frame);
@@ -54,7 +59,10 @@ export function attachMobileGridSelection(
     pointerId?: number;
     touchId?: number;
     handle: HTMLElement;
-    direction: GridResizeDirection;
+    /** An edge of the frame, or "move": the whole frame, by its handle by the card. */
+    direction: GridResizeDirection | 'move';
+    /** The frame's padding at the sides, kept while it moves. */
+    padding: typeof sidePadding;
     x: number;
     y: number;
     clientX: number;
@@ -105,7 +113,11 @@ export function attachMobileGridSelection(
     }
 
     bounds = visualBounds ?? getGridSelectionBounds(cells, hours);
-    sidePadding = getFrameSidePadding(hours, MOBILE_SELECTION_HORIZONTAL_PADDING, visualBounds && session?.direction);
+    const moving = visualBounds ? session?.direction : undefined;
+
+    sidePadding = moving === 'move'
+      ? session?.padding ?? sidePadding
+      : getFrameSidePadding(hours, MOBILE_SELECTION_HORIZONTAL_PADDING, moving);
     position();
   };
 
@@ -147,8 +159,9 @@ export function attachMobileGridSelection(
     const edgeSpeed = (value: number, min: number, max: number) => getEdgeScrollSpeed(value, min, max, MOBILE_EDGE_SCROLL);
     const oldX = scrollX();
     const oldY = scrollY();
-    const horizontal = /[ew]/.test(current.direction);
-    const vertical = /[ns]/.test(current.direction);
+    const isMove = current.direction === 'move';
+    const horizontal = isMove || /[ew]/.test(current.direction);
+    const vertical = !isMove && /[ns]/.test(current.direction);
 
     if (autoScroll) {
       (viewport ?? window).scrollBy({
@@ -158,12 +171,38 @@ export function attachMobileGridSelection(
       });
     }
 
+    if (current.direction === 'move') {
+      const dx = current.clientX + scrollX() - current.x;
+      const previous = preview;
+
+      preview = moveGridSelection(cells, committed, dx);
+
+      if (!isSameSelection(previous, preview)) {
+        onPreview?.(preview);
+      }
+
+      paint(preview, moveGridSelectionRect(current.bounds, current.limits, dx));
+
+      if (oldX !== scrollX() || oldY !== scrollY()) {
+        schedule();
+      }
+
+      return;
+    }
+
     const edgeX = current.direction.includes('w') ? current.bounds.left : current.bounds.right;
     const edgeY = current.direction.includes('n') ? current.bounds.top : current.bounds.bottom;
     const targetX = edgeX + current.clientX + scrollX() - current.x;
     const targetY = edgeY + current.clientY + scrollY() - current.y;
 
+    const previous = preview;
+
     preview = resizeGridSelection(cells, committed, current.direction, targetX, targetY);
+
+    if (!isSameSelection(previous, preview)) {
+      onPreview?.(preview);
+    }
+
     paint(preview, resizeGridSelectionRect(current.bounds, current.limits, current.direction, targetX, targetY));
 
     if (oldX !== scrollX() || oldY !== scrollY()) {
@@ -185,10 +224,10 @@ export function attachMobileGridSelection(
       return false;
     }
 
-    const handle = target.closest<HTMLElement>('[data-grid-resize]');
-    const direction = handle?.dataset.gridResize as GridResizeDirection;
+    const handle = target.closest<HTMLElement>('[data-grid-resize], [data-grid-move]');
+    const direction = handle?.dataset.gridMove !== undefined ? 'move' : handle?.dataset.gridResize as GridResizeDirection;
 
-    if (!handle || !DIRECTIONS.has(direction) || !committed.length) {
+    if (!handle || (direction !== 'move' && !DIRECTIONS.has(direction)) || !committed.length) {
       return false;
     }
 
@@ -206,6 +245,7 @@ export function attachMobileGridSelection(
       ...identity,
       handle,
       direction,
+      padding: sidePadding,
       bounds: initialBounds,
       limits: getGridSelectionBounds(cells, cells.map((cell) => cell.slot))!,
       x: clientX + scrollX(),
@@ -466,6 +506,30 @@ export function attachMobileGridSelection(
   frame.addEventListener('lostpointercapture', lost);
   frame.addEventListener('click', click);
 
+  // The move handle is by the card, outside the frame: its events reach the content around both.
+  const fromMoveHandle = <E extends Event>(listener: (event: E) => void) => (event: E) => {
+    if (event.target instanceof Element && event.target.closest('[data-grid-move]')) {
+      listener(event);
+    }
+  };
+
+  const moveStart = fromMoveHandle(start);
+  const moveLost = fromMoveHandle(lost);
+  const moveTouchStart = fromMoveHandle(touchStart);
+  const moveTouchMove = fromMoveHandle(touchMove);
+  const moveTouchEnd = fromMoveHandle(touchEnd);
+  const moveTouchCancel = fromMoveHandle(touchCancel);
+
+  root.addEventListener('pointerdown', moveStart);
+  root.addEventListener('lostpointercapture', moveLost);
+
+  if (usesTouchEvents) {
+    root.addEventListener('touchstart', moveTouchStart, { passive: false });
+    root.addEventListener('touchmove', moveTouchMove, { passive: false });
+    root.addEventListener('touchend', moveTouchEnd, { passive: false });
+    root.addEventListener('touchcancel', moveTouchCancel);
+  }
+
   if (usesTouchEvents) {
     frame.addEventListener('touchstart', touchStart, { passive: false });
     window.addEventListener('touchstart', multipleTouches, { capture: true, passive: true });
@@ -504,6 +568,12 @@ export function attachMobileGridSelection(
       frame.removeEventListener('pointerdown', start);
       frame.removeEventListener('lostpointercapture', lost);
       frame.removeEventListener('click', click);
+      root.removeEventListener('pointerdown', moveStart);
+      root.removeEventListener('lostpointercapture', moveLost);
+      root.removeEventListener('touchstart', moveTouchStart);
+      root.removeEventListener('touchmove', moveTouchMove);
+      root.removeEventListener('touchend', moveTouchEnd);
+      root.removeEventListener('touchcancel', moveTouchCancel);
 
       if (usesTouchEvents) {
         frame.removeEventListener('touchstart', touchStart);

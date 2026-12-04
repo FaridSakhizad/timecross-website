@@ -11,6 +11,9 @@ const MAX_PARAMS_LENGTH = 100000;
 /** Longest meeting title a link can carry. */
 export const MAX_EVENT_TITLE_LENGTH = 100;
 const MIN_DATE = Date.UTC(1900, 0, 1);
+/** The units of the compact form's start and length: "." for half hours, "_" for quarters. */
+const HALF_HOUR_MS = 1800000;
+const QUARTER_HOUR_MS = 900000;
 const MAX_DATE = Date.UTC(2100, 0, 1);
 
 export type SharedGridEvent = {
@@ -26,7 +29,9 @@ export type SharedGridEvent = {
  * A meeting in a URL comes in two forms.
  *
  * The compact one, which links are made with: "/m?e=<start>.<length>&t=<title>&l=<language>&c=<cities>".
- * Start and length count half-hour slots (start from the Unix epoch), in base 36. Cities are
+ * Start and length count half hours (start from the Unix epoch), in base 36; a meeting that starts
+ * or ends at :15 or :45 is written "<start>_<length>" in quarters of an hour instead, so links made
+ * before the quarters read as they did. Cities are
  * separated by "," and their fields by "~": one of our cities is its key, with an optional custom
  * name ("london~Office"); any other is "<timezone>~<name>~<cityId>~<custom name>", with the
  * empty fields at the end left out. A key is never a timezone, so the first field tells them apart.
@@ -215,14 +220,15 @@ function writeCompactCity(city: StoredCity) {
 function readCompactEvent(params: string): SharedGridEvent | null {
   const when = getRawParam(params, 'e');
   const cities = getRawParam(params, 'c');
-  const [, startSlot, slotCount] = when?.match(/^([0-9a-z]{1,8})\.([0-9a-z]{1,4})$/) ?? [];
+  const [, startSlot, separator, slotCount] = when?.match(/^([0-9a-z]{1,8})([._])([0-9a-z]{1,4})$/) ?? [];
 
   if (!startSlot || !slotCount || !cities) {
     return null;
   }
 
-  const start = parseInt(startSlot, 36) * GRID_SLOT_MS;
-  const end = start + parseInt(slotCount, 36) * GRID_SLOT_MS;
+  const unit = separator === '_' ? QUARTER_HOUR_MS : HALF_HOUR_MS;
+  const start = parseInt(startSlot, 36) * unit;
+  const end = start + parseInt(slotCount, 36) * unit;
   const title = decodeCompactValue(getRawParam(params, 't') ?? '');
   const entries = cities.split(',').slice(0, MAX_CITIES + 1).map(readCompactCity);
 
@@ -333,7 +339,9 @@ export function buildGridEventUrl(
   }
 
   const normalizedTitle = normalizeEventTitle(title);
-  const when = `${(first.start / GRID_SLOT_MS).toString(36)}.${((first.end - first.start) / GRID_SLOT_MS).toString(36)}`;
+  const isHalfHours = first.start % HALF_HOUR_MS === 0 && first.end % HALF_HOUR_MS === 0;
+  const unit = isHalfHours ? HALF_HOUR_MS : QUARTER_HOUR_MS;
+  const when = `${(first.start / unit).toString(36)}${isHalfHours ? '.' : '_'}${((first.end - first.start) / unit).toString(36)}`;
   const params = [
     `e=${when}`,
     ...(normalizedTitle ? [`t=${encodeCompactValue(normalizedTitle)}`] : []),

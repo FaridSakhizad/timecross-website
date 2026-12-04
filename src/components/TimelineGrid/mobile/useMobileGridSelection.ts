@@ -15,6 +15,8 @@ export function useMobileGridSelection(
 ) {
   const [mode, setMode] = useState(hours.length > 0);
   const [isResizing, setIsResizing] = useState(false);
+  // The hours a handle being dragged takes in so far, before the release commits them.
+  const [previewHours, setPreviewHours] = useState<SelectedGridSlot[] | null>(null);
   const interactionRef = useRef(false);
   const frameRef = useRef<HTMLDivElement>(null);
   const hoursRef = useRef(hours);
@@ -62,7 +64,11 @@ export function useMobileGridSelection(
     const controller = attachMobileGridSelection(frame, hoursRef.current, (next) => onChange?.(next), (active) => {
       interactionRef.current = active;
       setIsResizing(active);
-    }, viewportRef?.current ?? undefined);
+
+      if (!active) {
+        setPreviewHours(null);
+      }
+    }, viewportRef?.current ?? undefined, setPreviewHours);
 
     controllerRef.current = controller;
 
@@ -72,5 +78,8 @@ export function useMobileGridSelection(
     };
   }, [contentKey, enabled, onChange, viewportRef]);
 
-  return { enabled, toggle, clear, frameRef, interactionRef, isResizing };
+  // What the card shows: the hours of a handle still being dragged, otherwise the selection.
+  const displayedHours = previewHours ?? hours;
+
+  return { enabled, toggle, clear, frameRef, interactionRef, isResizing, displayedHours };
 }

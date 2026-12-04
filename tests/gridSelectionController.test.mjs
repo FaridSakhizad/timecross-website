@@ -588,10 +588,10 @@ test('focused handles can resize one block at a time using the keyboard', () => 
   const { layer, box } = attachWithFrame();
 
   assert.equal(emit(layer, 'keydown', { key: 'ArrowRight' }).defaultPrevented, true);
-  // Half an hour more: across the gap between the cells, the first half of the next hour.
+  // A quarter of an hour more: across the gap between the cells, the first quarter of the next hour.
   assert.equal(committed.length, PER_HOUR + 1);
-  // The right side on the middle of a cell: no padding there.
-  assert.equal(box.style.width, `${106 + GRID_SELECTION_FRAME_HORIZONTAL_PADDING}px`);
+  // The right side inside a cell: no padding there.
+  assert.equal(box.style.width, `${90 + GRID_SELECTION_FRAME_HORIZONTAL_PADDING}px`);
   emit(layer, 'keydown', { key: 'ArrowLeft' });
   assert.equal(committed.length, PER_HOUR);
   controller.destroy();

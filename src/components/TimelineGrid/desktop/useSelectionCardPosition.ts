@@ -87,9 +87,15 @@ export function useSelectionCardPosition(
     viewport.addEventListener('scroll', place, { passive: true });
     window.addEventListener('resize', schedule);
 
+    // The card's text changes while an edge is dragged (its times, its length), and its size with it.
+    const cardObserver = new ResizeObserver(schedule);
+
+    cardObserver.observe(card);
+
     return () => {
       cancelAnimationFrame(frameRequest);
       frameObserver.disconnect();
+      cardObserver.disconnect();
       viewport.removeEventListener('scroll', place);
       window.removeEventListener('resize', schedule);
     };

@@ -249,6 +249,45 @@ body:has(.timelineGridSelectionFrame_mobile) .timelineGrid-row_mobile {
   }
 }
 
+/* Drags the whole frame: placed across the frame from the folded card by script. A finger-sized target around a small circle. */
+.timelineGridMoveHandle {
+  position: absolute;
+  z-index: 30;
+  top: 0;
+  left: 0;
+  visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: rgba(var(--accent-color-1), 1);
+  cursor: move;
+  translate: -50% -50%;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+
+  &::before {
+    content: '';
+    position: absolute;
+    width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(var(--accent-color-2), 1);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
+  }
+
+  svg {
+    position: relative;
+  }
+}
+
 /* The narrowest phones: the date and the selection button share the footer. */
 @media (width < 360px) {
   .zenPageMobile-footer {

@@ -177,10 +177,16 @@ test('a shared meeting link previews its title, date and hours in every city', a
   assert.equal(content(getHeadTags('es', '/es/world-clock', search), 'og:url'), `${SITE_URL}/es/world-clock`);
 
   // A meeting from half past to half past.
-  const halves = hours.filter((hour) => hour.rowId === 'mad').slice(1, -1);
+  const halves = hours.filter((hour) => hour.rowId === 'mad').slice(2, -2);
   const halfLink = new URL(buildGridEventUrl('https://timecross.app/', cities.slice(0, 1), halves)).search;
 
   assert.equal(content(getHeadTags('en', '/en/meeting-time-planner', halfLink), 'og:description'), 'Madrid 16:30 – 17:30');
+
+  // And from a quarter past to a quarter to.
+  const quarters = hours.filter((hour) => hour.rowId === 'mad').slice(1, -1);
+  const quarterLink = new URL(buildGridEventUrl('https://timecross.app/', cities.slice(0, 1), quarters)).search;
+
+  assert.equal(content(getHeadTags('en', '/en/meeting-time-planner', quarterLink), 'og:description'), 'Madrid 16:15 – 17:45');
 });
 
 test("a meeting link's preview speaks its author's language, the page the visitor's", async () => {

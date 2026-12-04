@@ -255,8 +255,12 @@ test('missing or denied clipboard reports failure rather than claiming success',
 });
 
 test('a meeting from half past to half past shares, and its grid has every hour it touches', () => {
-  const halves = slotsOf([0, 1, 2].map((i) => ({ rowId: 'ny', start: start + i * GRID_HOUR_MS }))).slice(1, -1);
-  const restored = readGridEventUrlState(new URL(buildGridEventUrl(baseUrl, cities, halves)).search);
+  const halves = slotsOf([0, 1, 2].map((i) => ({ rowId: 'ny', start: start + i * GRID_HOUR_MS }))).slice(PER_HOUR / 2, -PER_HOUR / 2);
+  const link = buildGridEventUrl(baseUrl, cities, halves);
+  const restored = readGridEventUrlState(new URL(link).search);
+
+  // Half hours keep the form links had before the quarters.
+  assert.match(link, /\?e=[0-9a-z]+\.4&/);
 
   assert.equal(restored.start, start + 0.5 * GRID_HOUR_MS);
   assert.equal(restored.end, start + 2.5 * GRID_HOUR_MS);
@@ -267,8 +271,25 @@ test('a meeting from half past to half past shares, and its grid has every hour 
   // 05:30 – 07:30 touches the cells of 05, 06 and 07, which stay whole.
   assert.ok([0, 1, 2].every((i) => dates.includes(start + i * GRID_HOUR_MS)));
   assert.ok(dates.every((date) => date % GRID_HOUR_MS === 0));
-  // Only whole halves: a quarter past is not a meeting's end.
-  assert.equal(readGridEventUrlState(hashFor({ ...valid, e: valid.s + 3600 + 900 })), null);
+  // Only whole quarters: five past is not a meeting's end.
+  assert.equal(readGridEventUrlState(hashFor({ ...valid, e: valid.s + 3600 + 300 })), null);
+});
+
+test('a meeting from a quarter past to a quarter to shares in quarters', () => {
+  const quarters = slotsOf([0, 1].map((i) => ({ rowId: 'ny', start: start + i * GRID_HOUR_MS }))).slice(1, -1);
+  const link = buildGridEventUrl(baseUrl, cities, quarters);
+  const restored = readGridEventUrlState(new URL(link).search);
+
+  assert.match(link, /\?e=[0-9a-z]+_6&/);
+  assert.equal(restored.start, start + 0.25 * GRID_HOUR_MS);
+  assert.equal(restored.end, start + 1.75 * GRID_HOUR_MS);
+  assert.deepEqual(restored.hours.map((hour) => hour.start), quarters.map((hour) => hour.start));
+  // A link made before the quarters still counts half hours.
+  const old = new URL(link);
+
+  old.search = old.search.replace(/e=([0-9a-z]+)_6/, (_, slot) => `e=${(parseInt(slot, 36) / 2 - 0.5).toString(36)}.3`);
+  assert.equal(readGridEventUrlState(old.search).start, start);
+  assert.equal(readGridEventUrlState(old.search).end, start + 1.5 * GRID_HOUR_MS);
 });
 
 test('a link names our cities by key and spells the rest out, so it stays short', () => {

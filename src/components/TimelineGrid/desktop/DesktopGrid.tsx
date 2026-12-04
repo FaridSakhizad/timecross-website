@@ -40,7 +40,7 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
   const canPan = panEnabled && !props.isEditMode && !props.isDragging;
   // A meeting from a link, shown as it came (see onMeetingEdit).
   const isMeetingLocked = Boolean(props.onMeetingEdit);
-  const { selectedHours, isSelecting, isResizing, interactionRef: selectionInteractionRef, overlayRef, frameRef, clearSelection, createSelection } = useGridSelection(
+  const { selectedHours, displayedHours, isSelecting, isResizing, interactionRef: selectionInteractionRef, overlayRef, frameRef, clearSelection, createSelection } = useGridSelection(
     timelineGridViewportRef,
     !panEnabled && !props.isEditMode && !props.isDragging && !isMeetingLocked,
     JSON.stringify([props.timelineDates[0]?.getTime(), props.cities.map((city) => city.id)]),
@@ -193,6 +193,7 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
               overlayRef={overlayRef}
               frameRef={frameRef}
               locked={isMeetingLocked}
+              movable={!panEnabled}
             />
           </div>
           <div className="timelineCitiesBackdrop" />
@@ -202,7 +203,7 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
           <SelectionCard
             cardRef={selectionCardRef}
             cities={props.cities}
-            hours={selectedHours}
+            hours={displayedHours}
             browserTimezone={props.browserTimezone}
             participantIds={props.meetingParticipantIds}
             onParticipantChange={props.onMeetingParticipantChange}

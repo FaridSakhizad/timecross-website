@@ -60,7 +60,13 @@ class FakeElement extends EventTarget {
   captured = new Set();
   selected = false;
   classList = { toggle: (_name, value) => { this.selected = value; } };
-  closest() { return this.dataset.gridResize ? this : null; }
+  closest(selector) {
+    const isResize = selector.includes('data-grid-resize') && this.dataset.gridResize;
+    const isMove = selector.includes('data-grid-move') && this.dataset.gridMove !== undefined;
+
+    return isResize || isMove ? this : null;
+  }
+
   setPointerCapture(id) { this.captured.add(id); }
   hasPointerCapture(id) { return this.captured.has(id); }
   releasePointerCapture(id) { this.captured.delete(id); }
@@ -160,12 +166,12 @@ beforeEach(() => {
   });
   frame = new FakeElement();
   layer = frame;
-  frame.parentElement = {
+  frame.parentElement = Object.assign(new EventTarget(), {
     // The grid's own height: the cities fill it, so the frame ends under the last selected one.
     clientHeight: 0,
     querySelectorAll: (selector) => document.querySelectorAll(selector),
     getBoundingClientRect: () => ({ left: -window.scrollX, top: -window.scrollY }),
-  };
+  });
   handles = Object.fromEntries(['n', 'ne', 'e', 'se', 's', 'sw', 'w', 'nw'].map((direction) => {
     const handle = new FakeElement();
 
@@ -266,6 +272,27 @@ test('fast touch release commits final coordinates even without intermediate mov
   assert.equal(committed.length, 3 * 4 * PER_HOUR);
   // The user's hours above the cities show the four hours now selected.
   assert.deepEqual(userHours.map((userHour) => Boolean(userHour.selected)), [false, true, true, true, true, false, false, false]);
+});
+
+test('the handle by the folded card moves the whole frame along the time', () => {
+  const move = new FakeElement();
+
+  move.dataset.gridMove = '';
+  // The handle is in the card, outside the frame: its events reach the content around both.
+  emit(frame.parentElement, 'pointerdown', { target: move, clientX: 200, clientY: 400 });
+  assert.equal(active, true);
+  emit(window, 'pointermove', { clientX: 274, clientY: 520 });
+  flush();
+  emit(window, 'pointerup', { clientX: 274, clientY: 520 });
+  assert.equal(active, false);
+  // An hour later, the same three hours long and the same three cities, whatever the finger did down.
+  assert.deepEqual(committed, initial.map((slot) => ({ rowId: slot.rowId, start: slot.start + hour })));
+
+  // Not past the grid's last hour.
+  emit(frame.parentElement, 'pointerdown', { target: move, clientX: 200, clientY: 400 });
+  emit(window, 'pointerup', { clientX: 900, clientY: 400 });
+  assert.equal(Math.max(...committed.map((slot) => slot.start)), 8 * hour - SLOT_MS);
+  assert.equal(committed.length, initial.length);
 });
 
 function nativeTouch(target, type, handle, x, y, identifier = 7, touches) {
@@ -554,13 +581,13 @@ function embeddedViewport() {
   }));
 
   viewport.querySelectorAll = (selector) => queryGrid(selector, rows);
-  frame.parentElement = {
+  frame.parentElement = Object.assign(new EventTarget(), {
     querySelectorAll: (selector) => viewport.querySelectorAll(selector),
     getBoundingClientRect: () => ({
       left: -window.scrollX - viewport.scrollLeft,
       top: -window.scrollY - viewport.scrollTop,
     }),
-  };
+  });
   controller = attachMobileGridSelection(layer, initial, (value) => {
     committed = value;
   }, (value) => { active = value; }, viewport);

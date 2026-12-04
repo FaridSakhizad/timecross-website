@@ -45,24 +45,16 @@ export default function DesktopToolbar({
         </div>
 
         <div className="widgetHeaderStart">
-          {embedded
-            ? (
-                <>
-                  <i className="widgetHeaderControlPlaceholder" />
-                </>
-              )
-            : (
-                <Link
-                  to={getCanonicalLanguagePath(language)}
-                  className="widgetHeaderButton citiesHeaderButton_home"
-                  aria-label={t('common.home')}
-                >
-                  <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-                </Link>
-              )}
-        </div>
+          {!embedded && (
+            <Link
+              to={getCanonicalLanguagePath(language)}
+              className="widgetHeaderButton citiesHeaderButton_home"
+              aria-label={t('common.home')}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
+            </Link>
+          )}
 
-        <div className="widgetHeaderMiddle">
           <button
             className={cx('widgetHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
             type="button"
@@ -84,6 +76,9 @@ export default function DesktopToolbar({
           >
             <i className="citiesHeaderButton-icon citiesHeaderButton-icon_add" />
           </button>
+        </div>
+
+        <div className="widgetHeaderMiddle">
           <button
             className="widgetHeaderButton"
             type="button"
@@ -110,6 +105,8 @@ export default function DesktopToolbar({
         </div>
 
         <div className="widgetHeaderEnd">
+          <i className="widgetHeaderControlPlaceholder" />
+
           {embedded
             ? (
                 <>
@@ -123,14 +120,17 @@ export default function DesktopToolbar({
                 </>
               )
             : (
-                <button
-                  className="widgetHeaderButton citiesHeaderButton_menu"
-                  type="button"
-                  aria-label={t('common.menu')}
-                  onClick={() => setMenuOpen(true)}
-                >
-                  <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
-                </button>
+                <>
+                  <i className="widgetHeaderControlPlaceholder" />
+                  <button
+                    className="widgetHeaderButton citiesHeaderButton_menu"
+                    type="button"
+                    aria-label={t('common.menu')}
+                    onClick={() => setMenuOpen(true)}
+                  >
+                    <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
+                  </button>
+                </>
               )}
         </div>
       </div>

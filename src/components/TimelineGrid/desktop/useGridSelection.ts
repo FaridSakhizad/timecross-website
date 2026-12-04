@@ -14,6 +14,8 @@ export function useGridSelection(viewportRef: RefObject<HTMLDivElement | null>, 
   const interactionRef = useRef(false);
   const [selectedHours, setSelectedHours] = useState<SelectedGridSlot[]>(initialSelection);
   const [interaction, setInteraction] = useState<GridSelectionInteraction | null>(null);
+  // The hours an edge being dragged takes in so far, before the release commits them.
+  const [previewHours, setPreviewHours] = useState<SelectedGridSlot[] | null>(null);
   const commit = useCallback((hours: SelectedGridSlot[]) => {
     selectionRef.current = hours;
     setSelectedHours(hours);
@@ -50,7 +52,11 @@ export function useGridSelection(viewportRef: RefObject<HTMLDivElement | null>, 
     const controller = attachGridSelection(viewport, overlay, selectionRef.current, commit, (next) => {
       interactionRef.current = next !== null;
       setInteraction(next);
-    }, { selectionFrame: frameRef.current ?? undefined, marqueeEnabled: enabled });
+
+      if (next === null) {
+        setPreviewHours(null);
+      }
+    }, { selectionFrame: frameRef.current ?? undefined, marqueeEnabled: enabled, onPreview: setPreviewHours });
 
     controllerRef.current = controller;
 
@@ -62,8 +68,11 @@ export function useGridSelection(viewportRef: RefObject<HTMLDivElement | null>, 
 
   return {
     selectedHours,
+    /** What the card shows: the hours of an edge still being dragged, otherwise the selection. */
+    displayedHours: previewHours ?? selectedHours,
     isSelecting: interaction !== null,
-    isResizing: interaction === 'resize',
+    // The card goes along while the frame's edge or the whole frame is dragged.
+    isResizing: interaction === 'resize' || interaction === 'move',
     interactionRef,
     overlayRef,
     frameRef,

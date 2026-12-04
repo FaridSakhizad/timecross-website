@@ -53,6 +53,23 @@ export function EventSummaryDate({ start, end, browserTimezone }: EventSummaryDa
   );
 }
 
+/**
+ * A meeting at its shortest, for the folded card: start, end and length in the visitor's own time,
+ * the minutes always shown: "20:00 – 03:30 · 7h 30m", "09:00 – 10:00 · 1h 0m".
+ */
+export function EventSummaryShort({ start, end, browserTimezone }: EventSummaryDateProps) {
+  const { t } = useI18n();
+  const options = useSummaryOptions(browserTimezone);
+
+  return (
+    <>
+      {getEventSummaryRow({ start, end }, '', browserTimezone, options).time}
+      {'  ·  '}
+      {formatEventDuration((end - start) / 60_000, t, { alwaysMinutes: true })}
+    </>
+  );
+}
+
 /** A meeting's start and end in every city: "Madrid 16:00 – 18:00". Its date line is EventSummaryDate. */
 export default function EventSummaryTable({
   start,

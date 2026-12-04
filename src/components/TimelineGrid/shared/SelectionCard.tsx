@@ -8,8 +8,7 @@ import { useI18n } from '../../../i18n';
 import type { StoredCity } from '../../../settings';
 import { cx } from '../../../utils/classNames';
 
-import { formatEventDuration } from './eventSummary';
-import EventSummaryTable, { EventSummaryDate } from './EventSummaryTable';
+import EventSummaryTable, { EventSummaryDate, EventSummaryShort } from './EventSummaryTable';
 import { MAX_EVENT_TITLE_LENGTH } from './eventUrlState';
 import type { SelectedGridSlot } from './gridSelection';
 import { useMeetingDraft } from './useMeetingDraft';
@@ -105,7 +104,11 @@ export default function SelectionCard({
           data-tooltip={t('common.expandSelectionCard')}
           onClick={toggleCollapsed}
         >
-          {formatEventDuration((span.end - span.start) / 60_000, t, { alwaysMinutes: true })}
+          <EventSummaryShort
+            start={span.start}
+            end={span.end}
+            browserTimezone={browserTimezone}
+          />
         </button>
       </div>
     );

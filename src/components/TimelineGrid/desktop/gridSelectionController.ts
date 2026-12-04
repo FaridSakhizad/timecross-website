@@ -17,6 +17,9 @@ import {
   type GridResizeDirection,
   type GridSelectionCellGeometry,
   type SelectedGridSlot,
+  isSameSelection,
+  moveGridSelection,
+  moveGridSelectionRect,
   type SelectionRect,
 } from '../shared/gridSelection.ts';
 import { createGridSelectionSnapAnimation } from '../shared/gridSelectionSnapAnimation.ts';
@@ -32,7 +35,8 @@ export const GRID_SELECTION_FRAME_HORIZONTAL_PADDING = 6;
 export const GRID_SELECTION_FRAME_TOP_PADDING = 1;
 export const GRID_SELECTION_FRAME_BOTTOM_PADDING = 16;
 
-export type GridSelectionInteraction = 'marquee' | 'resize';
+/** Drawing a new frame, moving an edge of the frame, or moving the whole frame along the time. */
+export type GridSelectionInteraction = 'marquee' | 'resize' | 'move';
 
 export function attachGridSelection(
   viewport: HTMLDivElement,
@@ -41,7 +45,12 @@ export function attachGridSelection(
   onCommit: (hours: SelectedGridSlot[]) => void,
   /** A drag starts or ends: drawing a new frame ("marquee") or moving an edge of the frame ("resize"). */
   onInteractionChange: (interaction: GridSelectionInteraction | null) => void,
-  options: { selectionFrame?: HTMLDivElement; marqueeEnabled?: boolean } = {},
+  options: {
+    selectionFrame?: HTMLDivElement;
+    marqueeEnabled?: boolean;
+    /** The hours an edge being dragged takes in so far, each time they change: the card shows them before the release. */
+    onPreview?: (hours: SelectedGridSlot[]) => void;
+  } = {},
 ) {
   const selectionFrame = options.selectionFrame;
   const snapAnimation = createGridSelectionSnapAnimation(selectionFrame);
@@ -60,6 +69,10 @@ export function attachGridSelection(
     resizeDirection?: GridResizeDirection;
     resizeBounds?: SelectionRect;
     resizeLimits?: SelectionRect;
+    /** The whole frame dragged by its inside: where it was, how far it can go, its padding kept. */
+    moveBounds?: SelectionRect;
+    moveLimits?: SelectionRect;
+    movePadding?: ReturnType<typeof getFrameSidePadding>;
     /** The rectangle drawn so far, in content coordinates. */
     marquee?: SelectionRect;
   } | null = null;
@@ -69,7 +82,7 @@ export function attachGridSelection(
   const getCells = (): Cell[] => {
     const origin = viewport.getBoundingClientRect();
 
-    // An hour's cell in halves: the frame snaps to them.
+    // An hour's cell in quarters: the frame snaps to them.
     return [...viewport.querySelectorAll<HTMLElement>('[data-grid-selection-row][data-grid-hour-start]')].flatMap((element) => {
       const rect = element.getBoundingClientRect();
       const rowRect = element.closest('.timelineGrid-row')?.getBoundingClientRect() ?? rect;
@@ -104,7 +117,7 @@ export function attachGridSelection(
       return;
     }
 
-    selectionFrame.hidden = !frameBounds || Boolean(session && !session.resizeDirection);
+    selectionFrame.hidden = !frameBounds || Boolean(session && !session.resizeDirection && !session.moveBounds);
 
     if (!frameBounds || selectionFrame.hidden) {
       return;
@@ -121,7 +134,7 @@ export function attachGridSelection(
 
   const paint = (cells: Cell[], hours: SelectedGridSlot[], visualBounds?: SelectionRect) => {
     const keys = new Set(hours.map(gridSlotKey));
-    // An hour's cell is selected when either of its halves is.
+    // An hour's cell is selected when any of its quarters is.
     const selectedElements = new Set(cells.filter((cell) => keys.has(gridSlotKey(cell.slot))).map((cell) => cell.element));
 
     for (const { element } of cells) {
@@ -136,7 +149,9 @@ export function attachGridSelection(
     }
 
     frameBounds = visualBounds ?? getGridSelectionBounds(cells, hours);
-    sidePadding = getFrameSidePadding(hours, GRID_SELECTION_FRAME_HORIZONTAL_PADDING, visualBounds && session?.resizeDirection);
+    sidePadding = visualBounds && session?.movePadding
+      ? session.movePadding
+      : getFrameSidePadding(hours, GRID_SELECTION_FRAME_HORIZONTAL_PADDING, visualBounds && session?.resizeDirection);
     positionFrame();
   };
 
@@ -171,7 +186,7 @@ export function attachGridSelection(
       selectionFrame.style.width = `${right - left}px`;
       selectionFrame.style.height = `${bottom - top}px`;
       snapAnimation.snap(positionFrame);
-    } else if (commit && previous.resizeDirection) {
+    } else if (commit && (previous.resizeDirection || previous.moveBounds)) {
       snapAnimation.snap(positionFrame);
     } else {
       positionFrame();
@@ -210,6 +225,25 @@ export function attachGridSelection(
     const x = Math.max(0, Math.min(viewport.clientWidth, current.clientX - origin.left - viewport.clientLeft)) + viewport.scrollLeft;
     const y = Math.max(0, Math.min(viewport.clientHeight, current.clientY - origin.top - viewport.clientTop)) + viewport.scrollTop;
 
+    if (current.moveBounds && current.moveLimits) {
+      const dx = x - current.x;
+      const previous = preview;
+
+      preview = moveGridSelection(current.cells, committed, dx);
+
+      if (!isSameSelection(previous, preview)) {
+        options.onPreview?.(preview);
+      }
+
+      paint(current.cells, preview, moveGridSelectionRect(current.moveBounds, current.moveLimits, dx));
+
+      if (viewport.scrollLeft !== beforeLeft || viewport.scrollTop !== beforeTop) {
+        scheduleDraw();
+      }
+
+      return;
+    }
+
     if (current.resizeDirection && current.resizeBounds && current.resizeLimits) {
       const edgeX = current.resizeDirection.includes('w') ? current.resizeBounds.left : current.resizeBounds.right;
       const edgeY = current.resizeDirection.includes('n') ? current.resizeBounds.top : current.resizeBounds.bottom;
@@ -217,7 +251,14 @@ export function attachGridSelection(
       const targetX = edgeX + x - current.x;
       const targetY = edgeY + y - current.y;
 
+      const previous = preview;
+
       preview = resizeGridSelection(current.cells, committed, current.resizeDirection, targetX, targetY);
+
+      if (!isSameSelection(previous, preview)) {
+        options.onPreview?.(preview);
+      }
+
       paint(current.cells, preview, resizeGridSelectionRect(current.resizeBounds, current.resizeLimits, current.resizeDirection, targetX, targetY));
 
       if (viewport.scrollLeft !== beforeLeft || viewport.scrollTop !== beforeTop) {
@@ -249,7 +290,7 @@ export function attachGridSelection(
     overlay.style.height = `${Math.max(0, visibleBottom - visibleTop)}px`;
     const hits = current.cells.filter((cell) => intersectsSelection(rect, cell.rect)).map((cell) => cell.slot);
 
-    // Drawn in whole hours; the handles and the keyboard then move its sides by half an hour.
+    // Drawn in whole hours; the handles and the keyboard then move its sides by a quarter of an hour.
     preview = getWholeHourSlots(current.cells, hits);
     paint(current.cells, preview);
 
@@ -322,8 +363,10 @@ export function attachGridSelection(
     }
 
     const direction = event.target.closest<HTMLElement>('[data-grid-resize]')?.dataset.gridResize as GridResizeDirection | undefined;
+    // The inside of the frame moves it whole; not while the grid pans.
+    const isMove = !direction && Boolean(event.target.closest('[data-grid-move]')) && options.marqueeEnabled !== false;
 
-    if (!direction || !committed.length) {
+    if ((!direction && !isMove) || !committed.length) {
       return;
     }
 
@@ -346,13 +389,21 @@ export function attachGridSelection(
       clientY: event.clientY,
       moved: false,
       cells,
-      resizeDirection: direction,
-      resizeBounds,
-      resizeLimits: getGridSelectionBounds(cells, cells.map((cell) => cell.slot))!,
+      ...(isMove
+        ? {
+            moveBounds: resizeBounds,
+            moveLimits: getGridSelectionBounds(cells, cells.map((cell) => cell.slot))!,
+            movePadding: sidePadding,
+          }
+        : {
+            resizeDirection: direction,
+            resizeBounds,
+            resizeLimits: getGridSelectionBounds(cells, cells.map((cell) => cell.slot))!,
+          }),
     };
     preview = committed;
     viewport.setPointerCapture(event.pointerId);
-    onInteractionChange('resize');
+    onInteractionChange(isMove ? 'move' : 'resize');
     event.preventDefault();
     event.stopPropagation();
   };

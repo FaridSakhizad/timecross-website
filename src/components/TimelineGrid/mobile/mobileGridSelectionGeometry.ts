@@ -24,7 +24,7 @@ export function getMobileGridSelectionCells(root: ParentNode = document, viewpor
   return [...root.querySelectorAll<HTMLElement>('.timelineGrid-row_mobile')].flatMap((row) => {
     const rowRect = row.getBoundingClientRect();
 
-    // An hour's cell in halves: the frame snaps to them.
+    // An hour's cell in quarters: the frame snaps to them.
     return [...row.querySelectorAll<HTMLElement>('[data-grid-selection-row][data-grid-hour-start]')].flatMap((element) => {
       const rect = element.getBoundingClientRect();
 

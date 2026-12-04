@@ -2,9 +2,9 @@ import { FEATURES } from '../../../config.ts';
 import { getTimeZoneOffsetMinutesFromParts, getUtcDateForZonedTime, getZonedDateParts } from '../../../utils/time.ts';
 
 /**
- * Half an hour in a city's row. A selection is made of them, so a meeting can start and end at
- * :30 (a new frame is drawn in whole hours, its sides then move by halves); an hour's cell shows
- * as selected when either of its halves is.
+ * A quarter of an hour in a city's row. A selection is made of them, so a meeting can start and end
+ * at :15, :30 or :45 (a new frame is drawn in whole hours, its sides then move by quarters); an
+ * hour's cell shows as selected when any of its quarters is.
  */
 export type SelectedGridSlot = { rowId: string; start: number };
 
@@ -40,8 +40,8 @@ export const GRID_FRAME_HANDLES: readonly GridResizeDirection[] = FEATURES.timeO
  */
 export const GRID_FRAME_COVERS_USER_HOURS = FEATURES.timeOnlyFrame;
 export const GRID_HOUR_MS = 3600000;
-/** The selection's step: half an hour. */
-export const GRID_SLOT_MS = 1800000;
+/** The selection's step: a quarter of an hour. */
+export const GRID_SLOT_MS = 900000;
 export const GRID_SLOTS_PER_HOUR = GRID_HOUR_MS / GRID_SLOT_MS;
 
 /** Step of an arrow key along one axis: -1 for `backKey`, 1 for `forwardKey`, otherwise 0. */
@@ -106,7 +106,7 @@ export function getNearestIndex(values: number[], target: number) {
 export const MEETING_SEED_HOURS = 1;
 
 /**
- * The halves of an hour's cell, each half its width: what a frame snaps to. The cell's
+ * The quarters of an hour's cell, each a quarter of its width: what a frame snaps to. The cell's
  * other fields (its element, say) are kept.
  */
 export function getHourCellSlots<Cell extends GridSelectionCellGeometry>(cell: Cell): Cell[] {
@@ -125,7 +125,7 @@ export function getHourCellSlots<Cell extends GridSelectionCellGeometry>(cell: C
 
 /**
  * A newly drawn frame takes whole hours: every slot of each hour that `touched` reaches, in the
- * order of `cells`. Only moving the frame's sides afterwards picks half hours.
+ * order of `cells`. Only moving the frame's sides afterwards picks quarters.
  */
 export function getWholeHourSlots(cells: GridSelectionCellGeometry[], touched: SelectedGridSlot[]) {
   const hourKey = (slot: SelectedGridSlot) => gridSlotKey({ rowId: slot.rowId, start: Math.floor(slot.start / GRID_HOUR_MS) * GRID_HOUR_MS });
@@ -136,7 +136,7 @@ export function getWholeHourSlots(cells: GridSelectionCellGeometry[], touched: S
 
 /**
  * How far a frame stands out of its selection at each side: by `padding`, into the gap between the
- * cells, at a whole hour; not at all at half past, where the side is on the middle of the cell.
+ * cells, at a whole hour; not at all at :15, :30 or :45, where the side is inside the cell.
  * While a side is dragged (`moving`), it follows the pointer without any.
  */
 export function getFrameSidePadding(hours: SelectedGridSlot[], padding: number, moving?: GridResizeDirection) {
@@ -176,7 +176,7 @@ export function getSelectedHourStarts(hours: SelectedGridSlot[]): ReadonlySet<nu
   return new Set(hours.map((hour) => Math.floor(hour.start / GRID_HOUR_MS) * GRID_HOUR_MS));
 }
 
-/** Whether an hour's cell shows as selected: either of its halves is. */
+/** Whether an hour's cell shows as selected: any of its quarters is. */
 export function isGridHourSelected(slotKeys: ReadonlySet<string>, rowId: string, hourStart: number) {
   return Array.from({ length: GRID_SLOTS_PER_HOUR }, (_, index) => hourStart + index * GRID_SLOT_MS)
     .some((start) => slotKeys.has(gridSlotKey({ rowId, start })));
@@ -197,7 +197,7 @@ export function getMeetingSeed(cells: GridSelectionCellGeometry[], targetX: numb
     .filter((cell) => cell.slot.rowId === firstCell.slot.rowId)
     .sort((a, b) => a.slot.start - b.slot.start);
   const center = getNearestIndex(columns.map(({ rect }) => (rect.left + rect.right) / 2), targetX);
-  // A whole hour: from the first half of the hour in the middle.
+  // A whole hour: from the first quarter of the hour in the middle.
   const length = MEETING_SEED_HOURS * GRID_SLOTS_PER_HOUR;
   const first = Math.max(0, Math.min(columns.length - length, center - (center % GRID_SLOTS_PER_HOUR)));
   const starts = new Set(columns.slice(first, first + length).map((cell) => cell.slot.start));
@@ -210,6 +210,11 @@ export function getGridStep(positions: number[]) {
   const [first, second] = positions;
 
   return first === undefined || second === undefined ? 1 : second - first;
+}
+
+/** Whether two selections take in the same slots, in the same order. */
+export function isSameSelection(a: SelectedGridSlot[], b: SelectedGridSlot[]) {
+  return a.length === b.length && a.every((slot, index) => gridSlotKey(slot) === gridSlotKey(b[index]!));
 }
 
 /** Set key of an hour. The start goes first: a number has no ":", so no row id can make two keys equal. */
@@ -282,6 +287,37 @@ export function resizeGridSelection(
   return cells.filter((cell) => rowIds.has(cell.slot.rowId)
     && cell.slot.start >= firstStart
     && cell.slot.start <= lastStart).map((cell) => cell.slot);
+}
+
+/**
+ * A selection moved along the time by `dx` (in pixels), whole slots at a time: the same cities, the
+ * same length, kept within the grid's hours.
+ */
+export function moveGridSelection(cells: GridSelectionCellGeometry[], initial: SelectedGridSlot[], dx: number) {
+  const bounds = getGridSelectionBounds(cells, initial);
+
+  if (!bounds) {
+    return [];
+  }
+
+  const columns = [...new Map(cells.map((cell) => [cell.slot.start, cell.rect])).entries()].sort((a, b) => a[0] - b[0]);
+  const lefts = columns.map(([, rect]) => rect.left);
+  const first = getNearestIndex(lefts, bounds.left);
+  const last = getNearestIndex(columns.map(([, rect]) => rect.right), bounds.right);
+  const shift = Math.max(-first, Math.min(columns.length - 1 - last, getNearestIndex(lefts, bounds.left + dx) - first));
+  const delta = (columns[first + shift]?.[0] ?? 0) - (columns[first]?.[0] ?? 0);
+  const keys = new Set(cells.map((cell) => gridSlotKey(cell.slot)));
+
+  return initial
+    .map((slot) => ({ rowId: slot.rowId, start: slot.start + delta }))
+    .filter((slot) => keys.has(gridSlotKey(slot)));
+}
+
+/** The frame of a selection being moved: it follows the pointer, kept within `limits`. */
+export function moveGridSelectionRect(initial: SelectionRect, limits: SelectionRect, dx: number): SelectionRect {
+  const shift = Math.max(limits.left - initial.left, Math.min(limits.right - initial.right, dx));
+
+  return { ...initial, left: initial.left + shift, right: initial.right + shift };
 }
 
 // Live frame edges are continuous; resizeGridSelection remains the whole-slot preview/commit.

@@ -10,6 +10,7 @@ import { useTimelineGridScrollPosition } from '../shared/useGridScrollPosition';
 import { useSelectionCardCollapse } from '../shared/useSelectionCardCollapse';
 
 import MobileMeetingDialog from './MobileMeetingDialog';
+import MobileMoveHandle from './MobileMoveHandle';
 import MobileSelectionControls from './MobileSelectionControls';
 import MobileSelectionOverlay from './MobileSelectionOverlay';
 import MobileTimeline from './MobileTimeline';
@@ -34,7 +35,7 @@ export default function MobileGrid(props: TimelineGridShellProps) {
     return viewportRef.current ? { type: 'element' as const, element: viewportRef.current } : null;
   }, [embedded]);
   const selectedHours = props.initialSelectedHours ?? EMPTY_SELECTION;
-  const { enabled, toggle, clear, frameRef, interactionRef, isResizing } = useMobileGridSelection(
+  const { enabled, toggle, clear, frameRef, interactionRef, isResizing, displayedHours } = useMobileGridSelection(
     selectedHours,
     props.onSelectionChange,
     props.isEditMode || props.isDragging,
@@ -49,6 +50,7 @@ export default function MobileGrid(props: TimelineGridShellProps) {
   // folded at first so that it does not cover the grid.
   const [isEventDialogOpen, setEventDialogOpen] = useState(false);
   const selectionCardRef = useRef<HTMLDivElement>(null);
+  const moveHandleRef = useRef<HTMLButtonElement>(null);
   // A meeting from a link, shown as it came (see onMeetingEdit): its card starts open.
   const isMeetingLocked = Boolean(props.onMeetingEdit);
   const [isSelectionCardCollapsed, setSelectionCardCollapsed] = useSelectionCardCollapse(enabled, !isMeetingLocked);
@@ -60,6 +62,7 @@ export default function MobileGrid(props: TimelineGridShellProps) {
     embedded ? viewportRef : undefined,
     showSelectionCard ? JSON.stringify([selectedHours, props.cities.length, isSelectionCardCollapsed]) : '',
     isSelectionCardCollapsed,
+    moveHandleRef,
   );
 
   // Adjusted while rendering: the dialog goes with the selection.
@@ -123,7 +126,7 @@ export default function MobileGrid(props: TimelineGridShellProps) {
           <SelectionCard
             cardRef={selectionCardRef}
             cities={props.cities}
-            hours={selectedHours}
+            hours={displayedHours}
             browserTimezone={props.browserTimezone}
             participantIds={props.meetingParticipantIds}
             onParticipantChange={props.onMeetingParticipantChange}
@@ -133,6 +136,10 @@ export default function MobileGrid(props: TimelineGridShellProps) {
             onEdit={props.onMeetingEdit}
             initialTitle={props.meetingTitle}
           />
+        )}
+        {/* Across the frame from the folded card, which it follows: drags the whole frame. */}
+        {showSelectionCard && isSelectionCardCollapsed && !isMeetingLocked && (
+          <MobileMoveHandle handleRef={moveHandleRef} />
         )}
       </div>
     </>

@@ -2,6 +2,10 @@
   display: none;
 }
 
+.worldClockPage .widgetHeaderControlPlaceholder:has(+ .citiesHeaderButton_menu) {
+  display: none;
+}
+
 .worldClockPage .worldClockHero {
   padding: 0 0 16px;
   border-bottom: 0;

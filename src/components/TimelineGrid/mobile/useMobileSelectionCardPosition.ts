@@ -2,7 +2,6 @@ import { useLayoutEffect, type RefObject } from 'react';
 
 import {
   applyCardPlacement,
-  chooseCardSide,
   getCardPlacement,
   readFrameBox,
   type CardBox,
@@ -10,6 +9,13 @@ import {
 } from '../shared/selectionCardPlacement';
 
 import { getMobileGridVisibleRect } from './mobileGridSelectionGeometry';
+
+/**
+ * How far the frame's side handles reach out of it (half their 44px target, see style.css): the
+ * move handle's own target starts beyond them, so a finger on it never catches a side instead.
+ */
+const SIDE_HANDLE_REACH = 8;
+const MOVE_HANDLE_GAP = 4;
 
 /**
  * Keeps the selection card over the grid on a phone. Open, it is in the middle of the screen across
@@ -26,6 +32,8 @@ export function useMobileSelectionCardPosition(
   /** Changes whenever the selection settles somewhere else, or the card opens or folds; empty without a card. */
   selectionKey: string,
   collapsed: boolean,
+  /** The handle that moves the frame: placed under the folded card, and shown with it. */
+  moveHandleRef?: RefObject<HTMLElement | null>,
 ) {
   useLayoutEffect(() => {
     const frame = frameRef.current;
@@ -52,8 +60,8 @@ export function useMobileSelectionCardPosition(
       };
     };
 
-    // Folded, the side is chosen once, where the selection settled.
-    let side: CardSide | null = collapsed ? null : 'center';
+    // Folded, always on the right: the move handle is on the left of the frame.
+    const side: CardSide = collapsed ? 'right' : 'center';
     let frameRequest = 0;
 
     const place = () => {
@@ -63,11 +71,36 @@ export function useMobileSelectionCardPosition(
       if (frame.hidden) {
         card.style.visibility = 'hidden';
 
+        if (moveHandleRef?.current) {
+          moveHandleRef.current.style.visibility = 'hidden';
+        }
+
         return;
       }
 
-      side ??= chooseCardSide(readFrameBox(frame), readView(), card.offsetWidth);
-      applyCardPlacement(card, getCardPlacement(readFrameBox(frame), readView(), card.offsetWidth, card.offsetHeight, side));
+      const placement = getCardPlacement(readFrameBox(frame), readView(), card.offsetWidth, card.offsetHeight, side);
+
+      applyCardPlacement(card, placement);
+      placeMoveHandle(placement, readFrameBox(frame), readView());
+    };
+
+    /**
+     * On the left of the frame, across it from the folded card and level with it, clear of the
+     * frame's side handle. Kept in the view; hidden with the card.
+     */
+    const placeMoveHandle = (placement: ReturnType<typeof getCardPlacement>, frameBox: CardBox, view: CardBox) => {
+      const handle = moveHandleRef?.current;
+
+      if (!handle) {
+        return;
+      }
+
+      const half = handle.offsetWidth / 2;
+      const center = frameBox.left - SIDE_HANDLE_REACH - MOVE_HANDLE_GAP - half;
+
+      handle.style.left = `${Math.max(view.left + half, Math.min(view.right - half, center))}px`;
+      handle.style.top = `${placement.top + card.offsetHeight / 2}px`;
+      handle.style.visibility = card.style.visibility;
     };
 
     const schedule = () => {
@@ -84,12 +117,18 @@ export function useMobileSelectionCardPosition(
     viewport?.addEventListener('scroll', place, { passive: true });
     window.addEventListener('resize', schedule);
 
+    // The card's text changes while an edge is dragged (its times, its length), and its size with it.
+    const cardObserver = new ResizeObserver(schedule);
+
+    cardObserver.observe(card);
+
     return () => {
       cancelAnimationFrame(frameRequest);
       frameObserver.disconnect();
+      cardObserver.disconnect();
       window.removeEventListener('scroll', place);
       viewport?.removeEventListener('scroll', place);
       window.removeEventListener('resize', schedule);
     };
-  }, [cardRef, collapsed, frameRef, selectionKey, viewportRef]);
+  }, [cardRef, collapsed, frameRef, moveHandleRef, selectionKey, viewportRef]);
 }

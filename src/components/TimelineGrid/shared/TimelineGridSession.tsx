@@ -117,7 +117,7 @@ export default function TimelineGridSession(props: SessionProps) {
 /** Hour to scroll to on open: the middle of a shared event, else the time from the URL. */
 function getInitialFocusHourIndex(timelineDates: Date[], sharedEvent: SharedGridEvent | null, anchorDate: Date | null) {
   if (sharedEvent) {
-    // The hour in the middle of the meeting, which may start and end at half past.
+    // The hour in the middle of the meeting, which may start and end inside an hour.
     const middle = (sharedEvent.start + sharedEvent.end) / 2;
 
     return timelineDates.findIndex((date) => date.getTime() <= middle && middle < date.getTime() + TIMELINE_HOUR_MS);
