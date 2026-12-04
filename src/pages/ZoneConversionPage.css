@@ -1,0 +1,34 @@
+/* The converter field of a time zone conversion page: "09:00 EST = 06:00 PST". */
+.zoneConversionField {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.zoneConversionField-from {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.zoneConversionField-input {
+  width: 110px;
+  font-size: 24px;
+  line-height: 34px;
+  text-align: center;
+}
+
+.zoneConversionField-zone,
+.zoneConversionField-equals,
+.zoneConversionField-result {
+  color: #fff;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.zoneConversionClocks-offset {
+  color: var(--body-text-color-2);
+  font-size: 14px;
+}

@@ -57,16 +57,18 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 20px;
-  height: 20px;
-  padding: 0;
+  font: normal normal 12px/20px var(--body-font-family-1);
+  white-space: nowrap;
+  height: 26px;
+  padding: 3px 8px 3px 10px;
   margin: 0;
   background: rgba(var(--accent-color-2), 1);
   border: none;
   border-radius: 50%;
   cursor: pointer;
+  gap: 6px;
 
-  &::before {
+  &::after {
     content: '';
     display: block;
     width: 10px;
@@ -207,10 +209,6 @@
 }
 
 .selectionCard_collapsed {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  padding: 0;
   width: auto;
-  padding: 5px;
-  border-radius: 999px;
 }

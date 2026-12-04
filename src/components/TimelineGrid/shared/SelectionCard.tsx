@@ -8,6 +8,7 @@ import { useI18n } from '../../../i18n';
 import type { StoredCity } from '../../../settings';
 import { cx } from '../../../utils/classNames';
 
+import { formatEventDuration } from './eventSummary';
 import EventSummaryTable, { EventSummaryDate } from './EventSummaryTable';
 import { MAX_EVENT_TITLE_LENGTH } from './eventUrlState';
 import type { SelectedGridSlot } from './gridSelection';
@@ -103,7 +104,9 @@ export default function SelectionCard({
           aria-label={t('common.expandSelectionCard')}
           data-tooltip={t('common.expandSelectionCard')}
           onClick={toggleCollapsed}
-        />
+        >
+          {formatEventDuration((span.end - span.start) / 60_000, t, { alwaysMinutes: true })}
+        </button>
       </div>
     );
   }

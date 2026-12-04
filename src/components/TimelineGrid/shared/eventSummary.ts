@@ -28,13 +28,18 @@ type SummaryOptions = {
 /**
  * How long a meeting is, short, in the language's own words: "7h 30m", "7 ч 30 мин", "2 Std.".
  * The words come from the translations, so each language picks its own abbreviations.
+ * `alwaysMinutes` keeps the minutes on whole hours: "2h 0m" in place of "2h".
  */
-export function formatEventDuration(minutes: number, t: (key: TranslationKey, values?: TranslationValues) => string) {
+export function formatEventDuration(
+  minutes: number,
+  t: (key: TranslationKey, values?: TranslationValues) => string,
+  { alwaysMinutes = false }: { alwaysMinutes?: boolean } = {},
+) {
   const total = Math.round(Math.abs(minutes));
   const hours = Math.floor(total / 60);
   const rest = total % 60;
 
-  if (!rest) {
+  if (!rest && !alwaysMinutes) {
     return t('common.durationHours', { hours });
   }
 

@@ -21,6 +21,8 @@ test('a meeting\'s length is short, in each language\'s own abbreviations', () =
   assert.equal(formatEventDuration(450, en), '7h 30m');
   assert.equal(formatEventDuration(120, en), '2h');
   assert.equal(formatEventDuration(30, en), '30m');
+  assert.equal(formatEventDuration(120, en, { alwaysMinutes: true }), '2h 0m');
+  assert.equal(formatEventDuration(450, en, { alwaysMinutes: true }), '7h 30m');
   assert.equal(formatEventDuration(450, ru), '7 ч 30 мин');
   assert.equal(formatEventDuration(90, translatorOf('de')), '1 Std. 30 Min.');
 });
