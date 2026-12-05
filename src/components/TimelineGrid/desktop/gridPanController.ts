@@ -1,5 +1,6 @@
 const PAN_THRESHOLD = 5;
-const INTERACTIVE_TARGET = 'a, button, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [data-grid-selection-card]';
+// The selection frame's inside (data-grid-move) drags the frame, not the grid.
+const INTERACTIVE_TARGET = 'a, button, input, select, textarea, [contenteditable]:not([contenteditable="false"]), [role="button"], [role="slider"], [data-grid-selection-card], [data-grid-move]';
 
 type PanSession = {
   pointerId: number;

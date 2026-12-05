@@ -193,7 +193,6 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
               overlayRef={overlayRef}
               frameRef={frameRef}
               locked={isMeetingLocked}
-              movable={!panEnabled}
             />
           </div>
           <div className="timelineCitiesBackdrop" />
@@ -212,6 +211,7 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
             onClear={clearSelection}
             onEdit={props.onMeetingEdit}
             initialTitle={props.meetingTitle}
+            onDateSelect={props.onMeetingDateSelect}
           />
         )}
         <TimelineGridActiveHourIndicator
@@ -246,12 +246,10 @@ export default function DesktopGrid(props: TimelineGridShellProps) {
               className="widgetHeaderButton widgetHeaderButton_label"
               type="button"
               disabled={props.isEditMode || props.isDragging || !props.cities.length}
+              // The grid's mode stays as it is: the frame is resized and moved in either.
               onClick={() => {
                 cancelPan();
-
-                if (createSelection()) {
-                  setPanEnabled(false);
-                }
+                createSelection();
               }}
             >
               <Plus

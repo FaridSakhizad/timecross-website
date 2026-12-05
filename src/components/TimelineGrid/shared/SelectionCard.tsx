@@ -1,15 +1,18 @@
 import './selectionCard.css';
 
 import { Check, Link2, Pencil, X } from 'lucide-react';
-import { useEffect, useRef, type Ref } from 'react';
+import { useEffect, useRef, useState, type Ref } from 'react';
 
 import { FEATURES } from '../../../config';
 import { useI18n } from '../../../i18n';
 import type { StoredCity } from '../../../settings';
 import { cx } from '../../../utils/classNames';
+import { getZonedDateParts } from '../../../utils/time';
 
 import EventSummaryTable, { EventSummaryDate, EventSummaryShort } from './EventSummaryTable';
 import { MAX_EVENT_TITLE_LENGTH } from './eventUrlState';
+import GridDatePicker from './GridDatePicker';
+import { formatDateValue } from './gridDatePickerUtils';
 import type { SelectedGridSlot } from './gridSelection';
 import { useMeetingDraft } from './useMeetingDraft';
 
@@ -34,6 +37,8 @@ type SelectionCardProps = {
   onEdit?: () => void;
   /** The title it starts with: a meeting from a link has its own. */
   initialTitle?: string;
+  /** Moves the meeting to another day ("2026-11-20"): its date opens the calendar. None for a meeting from a link. */
+  onDateSelect?: (value: string) => void;
 };
 
 /**
@@ -53,6 +58,7 @@ export default function SelectionCard({
   onClear,
   onEdit,
   initialTitle,
+  onDateSelect,
 }: SelectionCardProps) {
   const { t } = useI18n();
   const meeting = useMeetingDraft({
@@ -65,6 +71,7 @@ export default function SelectionCard({
   });
   const { span, calendarEvent } = meeting;
   const toggleRef = useRef<HTMLButtonElement>(null);
+  const [isDatePickerOpen, setDatePickerOpen] = useState(false);
   const shouldFocusToggle = useRef(false);
 
   // The button pressed is gone with the view it was in: the focus moves to its counterpart.
@@ -151,7 +158,15 @@ export default function SelectionCard({
           start={span.start}
           end={span.end}
           browserTimezone={browserTimezone}
+          onDateClick={onDateSelect && (() => setDatePickerOpen(true))}
         />
+        {isDatePickerOpen && onDateSelect && (
+          <GridDatePicker
+            value={formatDateValue(getZonedDateParts(browserTimezone, new Date(span.start)))}
+            onClose={() => setDatePickerOpen(false)}
+            onSelect={onDateSelect}
+          />
+        )}
       </div>
 
       <div className="selectionCard-content">

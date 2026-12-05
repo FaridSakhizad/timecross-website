@@ -30,7 +30,7 @@ quarter-hour slots (`SelectedGridSlot`, `GRID_SLOT_MS`): the cells stay whole ho
 geometry readers split each cell into four quarters (`getHourCellSlots`). A frame picks only the
 time and spans every city, behind `FEATURES.timeOnlyFrame` (who the meeting is for is checked in
 the selection card): it is drawn across every city in whole hours (`getWholeHourSlots`), and its two
-side handles (`GRID_FRAME_HANDLES`) and the keyboard then move its sides by 15 minutes. While a side is dragged, the card already shows the hours it takes in (`onPreview`, `displayedHours`). The whole frame moves along the time too (`moveGridSelection`): on a desktop by its inside (`data-grid-move`, not while the grid pans), on a phone by a handle across the frame from the folded card (`MobileMoveHandle`, placed by `useMobileSelectionCardPosition`). Such a frame takes in the user's hours too
+side handles (`GRID_FRAME_HANDLES`) and the keyboard then move its sides by 15 minutes. While a side is dragged, the card already shows the hours it takes in (`onPreview`, `displayedHours`). The whole frame moves along the time too (`moveGridSelection`): on a desktop by its inside (`data-grid-move`, in either mode of the grid), on a phone by a handle across the frame from the folded card (`MobileMoveHandle`, placed by `useMobileSelectionCardPosition`). Such a frame takes in the user's hours too
 (`GRID_FRAME_COVERS_USER_HOURS`): it starts at the top of the content, where their row is, and is
 drawn above that sticky row; the hours a selection touches show as selected in it as well
 (`getSelectedHourStarts`), painted by the controllers while a frame is drawn. The

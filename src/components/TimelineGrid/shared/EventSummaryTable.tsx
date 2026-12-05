@@ -14,6 +14,11 @@ type EventSummaryDateProps = {
   browserTimezone: string;
 };
 
+type EventSummaryDateLineProps = EventSummaryDateProps & {
+  /** With this, the date is a button: it opens the calendar to move the meeting to another day. */
+  onDateClick?: () => void;
+};
+
 type EventSummaryTableProps = EventSummaryDateProps & {
   cities: {
     id: string;
@@ -33,18 +38,27 @@ function useSummaryOptions(browserTimezone: string) {
   return { locale: getIntlLocale(language), timeFormat, referenceTimezone: browserTimezone };
 }
 
-/** A meeting on one line in the visitor's own time: "Your time: Sun, November 22 · 20:00 – 03:30 · 7h 30m". */
-export function EventSummaryDate({ start, end, browserTimezone }: EventSummaryDateProps) {
+/** A meeting on one line in the visitor's own time: "Sun, Nov 22 · 20:00 – 03:30 · 7h 30m". */
+export function EventSummaryDate({ start, end, browserTimezone, onDateClick }: EventSummaryDateLineProps) {
   const { t } = useI18n();
   const options = useSummaryOptions(browserTimezone);
   const event = { start, end };
+  const date = formatEventDate(event, options);
 
   return (
     <p className="eventSummary-date">
-      {/* The viewer's own time: a meeting from a link may have no city in it. */}
-      {t('common.yourTime')}
-      {' '}
-      {formatEventDate(event, options)}
+      {onDateClick
+        ? (
+            <button
+              className="eventSummary-dateButton"
+              type="button"
+              aria-label={`${t('timeZoneConverter.dateLabel')}: ${date}`}
+              onClick={onDateClick}
+            >
+              {date}
+            </button>
+          )
+        : date}
       {'  ·  '}
       {getEventSummaryRow(event, '', browserTimezone, options).time}
       {'  ·  '}

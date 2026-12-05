@@ -9,17 +9,14 @@ import { GRID_FRAME_COVERS_USER_HOURS, GRID_FRAME_HANDLES } from '../shared/grid
 type DesktopSelectionOverlayProps = {
   overlayRef: RefObject<HTMLDivElement | null>;
   frameRef: RefObject<HTMLDivElement | null>;
-  /** A meeting from a link, shown as it came: a frame without handles. */
+  /** A meeting from a link, shown as it came: a frame without handles, which does not move. */
   locked?: boolean;
-  /** Its inside drags the whole frame along the time (not while the grid pans). */
-  movable?: boolean;
 };
 
 export default function DesktopSelectionOverlay({
   overlayRef,
   frameRef,
   locked = false,
-  movable = false,
 }: DesktopSelectionOverlayProps) {
   const { t } = useI18n();
 
@@ -40,7 +37,8 @@ export default function DesktopSelectionOverlay({
         data-grid-selection-frame
         hidden
       >
-        {!locked && movable && (
+        {/* Its inside drags the whole frame along the time, in either mode of the grid. */}
+        {!locked && (
           <div
             className="timelineGridSelectionMove"
             data-grid-move

@@ -12,6 +12,7 @@ import { uk } from 'date-fns/locale/uk';
 import { useMemo } from 'react';
 import { DayPicker } from 'react-day-picker';
 
+import { useI18n } from '../../i18n';
 import type { AppLanguage } from '../../settings';
 import Modal from '../Modal';
 
@@ -79,6 +80,12 @@ export default function DatePickerModal({
   const selectedDate = useMemo(() => parseDatePickerValue(value), [value]);
   const calendarMonth = selectedDate ?? new Date();
   const { startMonth, endMonth } = useMemo(() => getDatePickerRange(new Date()), []);
+  const { t } = useI18n();
+
+  const selectDate = (date: Date) => {
+    onSelectDate(formatDatePickerValue(date));
+    onClose();
+  };
 
   return (
     <Modal
@@ -100,14 +107,19 @@ export default function DatePickerModal({
           navLayout="after"
           selected={selectedDate}
           onSelect={(date) => {
-            if (!date) {
-              return;
+            if (date) {
+              selectDate(date);
             }
-
-            onSelectDate(formatDatePickerValue(date));
-            onClose();
           }}
         />
+        {/* Back to today, whichever month the calendar shows. */}
+        <button
+          className="datePickerModal-today"
+          type="button"
+          onClick={() => selectDate(new Date())}
+        >
+          {t('common.today')}
+        </button>
       </div>
     </Modal>
   );

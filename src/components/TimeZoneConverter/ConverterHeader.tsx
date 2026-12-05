@@ -60,9 +60,7 @@ export default function ConverterHeader({
         </button>
       </div>
 
-      <div className="citiesHeaderMiddle">
-
-      </div>
+      <div className="citiesHeaderMiddle" />
 
       <div className="citiesHeaderEnd">
         {syncUrl && !hasStandaloneControls && (

@@ -135,6 +135,7 @@ export default function MobileGrid(props: TimelineGridShellProps) {
             onClear={clear}
             onEdit={props.onMeetingEdit}
             initialTitle={props.meetingTitle}
+            onDateSelect={props.onMeetingDateSelect}
           />
         )}
         {/* Across the frame from the folded card, which it follows: drags the whole frame. */}

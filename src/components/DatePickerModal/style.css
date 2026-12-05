@@ -152,3 +152,22 @@
     padding: 22px 14px 28px;
   }
 }
+
+.datePickerModal-today {
+  display: block;
+  margin: 12px auto 0;
+  padding: 0 16px;
+  height: 34px;
+  border: 2px solid rgba(var(--accent-color-2), 1);
+  border-radius: 17px;
+  background: transparent;
+  color: #fff;
+  font: normal 700 14px/1 var(--body-font-family-1);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .datePickerModal-today:hover {
+    background-color: rgba(var(--accent-color-1), 0.7);
+  }
+}

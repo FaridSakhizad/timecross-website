@@ -167,6 +167,10 @@ export function attachGridSelection(
     frame = 0;
     overlay.hidden = true;
 
+    if (previous.moveBounds) {
+      viewport.style.cursor = '';
+    }
+
     if (commit) {
       committed = preview;
     } else {
@@ -363,8 +367,8 @@ export function attachGridSelection(
     }
 
     const direction = event.target.closest<HTMLElement>('[data-grid-resize]')?.dataset.gridResize as GridResizeDirection | undefined;
-    // The inside of the frame moves it whole; not while the grid pans.
-    const isMove = !direction && Boolean(event.target.closest('[data-grid-move]')) && options.marqueeEnabled !== false;
+    // The inside of the frame moves it whole, also while the grid pans (the frame takes the drag first).
+    const isMove = !direction && Boolean(event.target.closest('[data-grid-move]'));
 
     if ((!direction && !isMove) || !committed.length) {
       return;
@@ -403,6 +407,12 @@ export function attachGridSelection(
     };
     preview = committed;
     viewport.setPointerCapture(event.pointerId);
+
+    // The viewport has the pointer now, and its own cursor (a hand in pan mode): the drag keeps the frame's.
+    if (isMove) {
+      viewport.style.cursor = 'move';
+    }
+
     onInteractionChange(isMove ? 'move' : 'resize');
     event.preventDefault();
     event.stopPropagation();

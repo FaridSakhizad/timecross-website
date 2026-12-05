@@ -101,8 +101,10 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
       assert.equal(html.includes('widgetHeaderControlPlaceholder'), presentation === 'embedded');
       assert.equal(html.includes('aria-label="Pan"'), name === 'desktop');
       assert.ok(html.includes(newMeeting));
-      // At the bottom, the date button shows the day in the middle of the grid: today until another is picked.
-      const dateButton = html.indexOf('aria-label="Date: Today"');
+      // At the bottom, the date button shows the day in the middle of the grid as a date, never "Today".
+      const dateButton = html.search(/aria-label="Date: (?!Today)[^"]+"/);
+
+      assert.ok(dateButton >= 0);
 
       assert.ok(dateButton > html.indexOf(name === 'desktop' ? 'class="widgetFooter"' : 'class="zenPageMobile-footer"'));
       assert.ok(dateButton < html.indexOf(newMeeting));
@@ -130,7 +132,7 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
       assert.equal(html.includes('timelineGrid-city_mobile'), name === 'mobile');
       assert.ok(!html.includes('timelineGrid-city undefined'));
       assert.ok(html.includes('data-grid-hour-start='));
-      assert.equal((html.match(/class="timelineGrid-hour(?: |")/g) ?? []).length, 92);
+      assert.equal((html.match(/class="timelineGrid-hour(?: |")/g) ?? []).length, 72);
       assert.ok(!html.includes(`timelineGrid-row_${name === 'desktop' ? 'mobile' : 'desktop'}`));
 
       if (presentation === 'zen') {

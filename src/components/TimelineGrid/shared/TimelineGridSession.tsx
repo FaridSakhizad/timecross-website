@@ -299,6 +299,36 @@ function GridSession({
     setSelectedHours((current) => moveSlotsByDays(current, days, browserTimezone));
   }, [browserTimezone, focusedDate]);
 
+  /**
+   * The meeting to another day ("2026-11-20"), from the date in its card: the same hours on the
+   * clock on that day, counted from the meeting's own day (the grid may be scrolled elsewhere), and
+   * the grid goes there with it.
+   */
+  const handleMeetingDateSelect = useCallback((value: string) => {
+    const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    if (!match || !selectedHours.length) {
+      return;
+    }
+
+    const from = getZonedDateParts(browserTimezone, new Date(Math.min(...selectedHours.map((hour) => hour.start))));
+    const days = (Date.UTC(Number(match[1]), Number(match[2]) - 1, Number(match[3])) - Date.UTC(from.year, from.month - 1, from.day))
+      / (24 * TIMELINE_HOUR_MS);
+
+    if (!days) {
+      return;
+    }
+
+    const moved = moveSlotsByDays(selectedHours, days, browserTimezone);
+    const anchor = new Date(Math.floor(Math.min(...moved.map((hour) => hour.start)) / TIMELINE_HOUR_MS) * TIMELINE_HOUR_MS);
+
+    setEventDates(null);
+    setAnchorDate(anchor);
+    setSelectedDate(anchor);
+    setHasSelection(true);
+    setSelectedHours(moved);
+  }, [browserTimezone, selectedHours]);
+
   const handleAddCity = (city: CitySearchRow) => {
     const nextCities = [
       ...cities,
@@ -399,6 +429,7 @@ function GridSession({
     // A meeting from a link keeps its own day until it is taken into editing.
     focusedDate,
     onDateSelect: isViewingLink ? undefined : handleDateSelect,
+    onMeetingDateSelect: isViewingLink ? undefined : handleMeetingDateSelect,
     onReset: isViewingLink
       ? undefined
       : () => {

@@ -17,6 +17,8 @@ export type TimelineGridContentProps = {
   focusedDate: Date;
   /** Moves the grid to another day ("2026-11-20"); none for a shared meeting, which keeps its day. */
   onDateSelect?: (value: string) => void;
+  /** Moves the selected meeting to another day ("2026-11-20"), and the grid with it; none for a shared meeting. */
+  onMeetingDateSelect?: (value: string) => void;
   baseDate: Date;
   browserTimezone: string;
   cities: StoredCity[];

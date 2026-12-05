@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { TIMELINE_RENDERED_HOURS, TIMELINE_TOTAL_HOURS, TIMELINE_EDGE_FADE_HOURS } from '../src/components/TimelineGrid/shared/constants.ts';
+import { TIMELINE_RENDERED_HOURS, TIMELINE_TOTAL_HOURS } from '../src/components/TimelineGrid/shared/constants.ts';
 import { buildGridEventUrl, getEventParams, readGridEventUrlState, getSharedGridTimelineDates, removeEventParams } from '../src/components/TimelineGrid/shared/eventUrlState.ts';
 import { buildGridCalendarEvent, GRID_HOUR_MS } from '../src/components/TimelineGrid/shared/gridSelection.ts';
 import { shareEventLink } from '../src/components/TimelineGrid/shared/shareEventLink.ts';
@@ -108,7 +108,7 @@ test('older links keep the meeting in the hash; the query wins, the rest of the 
 });
 
 test('every supported duration fits the ordinary grid and remains shareable without truncation', () => {
-  assert.equal(TIMELINE_RENDERED_HOURS, TIMELINE_TOTAL_HOURS + TIMELINE_EDGE_FADE_HOURS * 2);
+  assert.equal(TIMELINE_RENDERED_HOURS, TIMELINE_TOTAL_HOURS);
 
   for (let count = 1; count <= TIMELINE_RENDERED_HOURS; count += 1) {
     const state = readGridEventUrlState(hashFor({ ...valid, e: valid.s + count * 3600 }));
@@ -133,7 +133,7 @@ test('every supported duration fits the ordinary grid and remains shareable with
 });
 
 test('context contracts around large events and keeps short-event padding unchanged', () => {
-  for (const [hours, before, after] of [[3, 24, 24], [72, 10, 10], [91, 0, 1], [92, 0, 0]]) {
+  for (const [hours, before, after] of [[3, 24, 24], [52, 10, 10], [71, 0, 1], [72, 0, 0]]) {
     const end = start + hours * GRID_HOUR_MS;
     const dates = getSharedGridTimelineDates({ start, end });
 

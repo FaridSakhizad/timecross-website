@@ -1,5 +1,5 @@
 import { CalendarDays } from 'lucide-react';
-import { lazy, Suspense, useState } from 'react';
+import { useState } from 'react';
 
 import { useI18n } from '../../../i18n';
 import { getIntlLocale } from '../../../i18n/intlLocale';
@@ -7,8 +7,8 @@ import { formatInTimezone } from '../../../utils/abstractTimezone';
 import { preload } from '../../../utils/preload';
 import { getZonedDateParts } from '../../../utils/time';
 
-const loadDatePickerModal = () => import('../../DatePickerModal');
-const DatePickerModal = lazy(loadDatePickerModal);
+import GridDatePicker from './GridDatePicker';
+import { formatDateValue, loadDatePickerModal } from './gridDatePickerUtils';
 
 type GridDateButtonProps = {
   /** The hour in the middle of the grid. */
@@ -20,22 +20,21 @@ type GridDateButtonProps = {
   onSelect?: (value: string) => void;
 };
 
-const pad2 = (value: number) => String(value).padStart(2, '0');
-
-/** The day in the middle of the grid, "Today" or "Fri, Nov 13"; a click picks another one. */
+/**
+ * The day in the middle of the grid, "Fri, Nov 13", with the year only when it is not this year:
+ * "Fri, Jan 8, 2027". A click picks another one.
+ */
 export default function GridDateButton({ date, timezone, disabled = false, compact = false, onSelect }: GridDateButtonProps) {
   const { language, t } = useI18n();
   const [isOpen, setIsOpen] = useState(false);
-  const { year, month, day } = getZonedDateParts(timezone, date);
-  const today = getZonedDateParts(timezone, new Date());
-  const isToday = today.year === year && today.month === month && today.day === day;
-  const label = isToday
-    ? t('common.today')
-    : formatInTimezone(date, timezone, getIntlLocale(language), {
-        ...(compact ? {} : { weekday: 'short' }),
-        day: 'numeric',
-        month: 'short',
-      });
+  const parts = getZonedDateParts(timezone, date);
+  const isThisYear = getZonedDateParts(timezone, new Date()).year === parts.year;
+  const label = formatInTimezone(date, timezone, getIntlLocale(language), {
+    ...(compact ? {} : { weekday: 'short' }),
+    day: 'numeric',
+    month: 'short',
+    ...(isThisYear ? {} : { year: 'numeric' }),
+  });
 
   return (
     <>
@@ -55,16 +54,11 @@ export default function GridDateButton({ date, timezone, disabled = false, compa
         {label}
       </button>
       {isOpen && onSelect && (
-        <Suspense fallback={null}>
-          <DatePickerModal
-            dateLabel={t('timeZoneConverter.dateLabel')}
-            isOpen
-            language={language}
-            value={`${year}-${pad2(month)}-${pad2(day)}`}
-            onClose={() => setIsOpen(false)}
-            onSelectDate={onSelect}
-          />
-        </Suspense>
+        <GridDatePicker
+          value={formatDateValue(parts)}
+          onClose={() => setIsOpen(false)}
+          onSelect={onSelect}
+        />
       )}
     </>
   );

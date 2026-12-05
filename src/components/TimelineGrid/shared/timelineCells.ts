@@ -12,7 +12,6 @@ import {
 } from '../../../utils/time';
 
 import {
-  TIMELINE_EDGE_FADE_HOURS,
   TIMELINE_EXTRA_DAY_HOURS,
   TIMELINE_HOUR_WIDTH,
   TIMELINE_HOUR_MS,
@@ -79,9 +78,7 @@ export function getTimelineDates(timezone: string, baseDate: Date) {
     day: dateParts.day,
     hour: 0,
   });
-  const startHourIndex = getHourIndexForDate(todayStartDate)
-    - TIMELINE_EXTRA_DAY_HOURS
-    - TIMELINE_EDGE_FADE_HOURS;
+  const startHourIndex = getHourIndexForDate(todayStartDate) - TIMELINE_EXTRA_DAY_HOURS;
 
   return Array.from({ length: TIMELINE_RENDERED_HOURS }, (_, index) => (
     new Date((startHourIndex + index) * TIMELINE_HOUR_MS)
