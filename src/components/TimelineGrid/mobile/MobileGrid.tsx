@@ -1,4 +1,5 @@
 import './style.css';
+import './selectionCard.css';
 import { useCallback, useMemo, useRef, useState } from 'react';
 
 import TimelineGridActiveHourIndicator from '../shared/GridActiveHourIndicator';
@@ -136,9 +137,10 @@ export default function MobileGrid(props: TimelineGridShellProps) {
             onEdit={props.onMeetingEdit}
             initialTitle={props.meetingTitle}
             onDateSelect={props.onMeetingDateSelect}
+            mobile
           />
         )}
-        {/* Across the frame from the folded card, which it follows: drags the whole frame. */}
+        {/* By the bottom right of the frame, with the folded card: drags the whole frame. */}
         {showSelectionCard && isSelectionCardCollapsed && !isMeetingLocked && (
           <MobileMoveHandle handleRef={moveHandleRef} />
         )}

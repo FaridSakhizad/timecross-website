@@ -1,0 +1,33 @@
+.selectionCard-expand_mobile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  height: 38px;
+  padding: 2px 26px 2px 8px;
+  gap: 2px 0;
+  border-radius: 5px;
+
+  &::after {
+    position: absolute;
+    top: 0;
+    right: 8px;
+    bottom: 0;
+    margin: auto;
+  }
+
+  .selectionCard-previewDate {
+    line-height: 14px;
+    display: block;
+  }
+
+  .selectionCard-previewDuration {
+    line-height: 14px;
+    display: block;
+    padding: 0;
+
+    &::before {
+      content: none;
+    }
+  }
+}

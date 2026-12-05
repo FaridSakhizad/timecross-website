@@ -60,11 +60,14 @@ export function getMobileGridVisibleRect(viewport?: HTMLDivElement): SelectionRe
   }
 
   const top = Math.max(0, header?.bottom ?? 0);
+  // In a page of its own, the footer is fixed over the bottom of the screen: the grid is seen above it.
+  const footerTop = document.querySelector('.zenPageMobile-footer')?.getBoundingClientRect().top;
+  const bottom = typeof footerTop === 'number' ? Math.min(window.innerHeight, footerTop) : window.innerHeight;
 
   return {
     left: window.scrollX,
     right: window.scrollX + document.documentElement.clientWidth,
     top: window.scrollY + top,
-    bottom: window.scrollY + window.innerHeight,
+    bottom: window.scrollY + bottom,
   };
 }

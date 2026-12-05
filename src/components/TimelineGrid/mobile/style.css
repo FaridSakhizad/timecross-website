@@ -249,7 +249,7 @@ body:has(.timelineGridSelectionFrame_mobile) .timelineGrid-row_mobile {
   }
 }
 
-/* Drags the whole frame: placed across the frame from the folded card by script. A finger-sized target around a small circle. */
+/* Drags the whole frame: placed by the bottom right of the frame by script. A finger-sized target around a small circle. */
 .timelineGridMoveHandle {
   position: absolute;
   z-index: 30;

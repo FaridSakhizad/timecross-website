@@ -39,6 +39,8 @@ type SelectionCardProps = {
   initialTitle?: string;
   /** Moves the meeting to another day ("2026-11-20"): its date opens the calendar. None for a meeting from a link. */
   onDateSelect?: (value: string) => void;
+  /** On a phone: the folded card's button takes the phone's look (see mobile/style.css). */
+  mobile?: boolean;
 };
 
 /**
@@ -59,6 +61,7 @@ export default function SelectionCard({
   onEdit,
   initialTitle,
   onDateSelect,
+  mobile = false,
 }: SelectionCardProps) {
   const { t } = useI18n();
   const meeting = useMeetingDraft({
@@ -105,7 +108,7 @@ export default function SelectionCard({
       >
         <button
           ref={toggleRef}
-          className="selectionCard-expand"
+          className={cx('selectionCard-expand', mobile && 'selectionCard-expand_mobile')}
           type="button"
           aria-label={t('common.expandSelectionCard')}
           data-tooltip={t('common.expandSelectionCard')}

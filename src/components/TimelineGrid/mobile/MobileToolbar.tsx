@@ -30,43 +30,42 @@ export default function MobileToolbar({
     <>
       <div className="zenPageMobile-header">
         <div className="zenPageMobile-headerStart">
-          {embedded
-            ? (
-                <i className="widgetHeaderControlPlaceholder" />
-              )
-            : (
-                <Link
-                  to={getCanonicalLanguagePath(language)}
-                  className="widgetHeaderButton citiesHeaderButton_home"
-                  aria-label={t('common.home')}
-                >
-                  <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-                </Link>
-              )}
+          <>
+            {!embedded && (
+              <Link
+                to={getCanonicalLanguagePath(language)}
+                className="widgetHeaderButton citiesHeaderButton_home"
+                aria-label={t('common.home')}
+              >
+                <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
+              </Link>
+            )}
+
+            <button
+              className={cx('widgetHeaderButton', isEditMode && 'isActive')}
+              type="button"
+              aria-label={t('common.edit')}
+              aria-pressed={isEditMode}
+              disabled={citiesLocked}
+              title={citiesLocked ? t('common.editDisabledHint') : undefined}
+              onClick={onEditModeToggle}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_edit" />
+            </button>
+            <button
+              className="widgetHeaderButton"
+              type="button"
+              aria-label={t('common.addCity')}
+              disabled={citiesLocked}
+              title={citiesLocked ? t('common.editDisabledHint') : undefined}
+              onClick={onAddCityClick}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_add" />
+            </button>
+          </>
         </div>
 
         <div className="zenPageMobile-headerMiddle">
-          <button
-            className={cx('widgetHeaderButton', isEditMode && 'isActive')}
-            type="button"
-            aria-label={t('common.edit')}
-            aria-pressed={isEditMode}
-            disabled={citiesLocked}
-            title={citiesLocked ? t('common.editDisabledHint') : undefined}
-            onClick={onEditModeToggle}
-          >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_edit" />
-          </button>
-          <button
-            className="widgetHeaderButton"
-            type="button"
-            aria-label={t('common.addCity')}
-            disabled={citiesLocked}
-            title={citiesLocked ? t('common.editDisabledHint') : undefined}
-            onClick={onAddCityClick}
-          >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_add" />
-          </button>
           <button
             className="widgetHeaderButton"
             type="button"
@@ -77,6 +76,8 @@ export default function MobileToolbar({
           </button>
         </div>
         <div className="zenPageMobile-headerEnd">
+          <i className="widgetHeaderControlPlaceholder" />
+
           {embedded
             ? (
                 <Link

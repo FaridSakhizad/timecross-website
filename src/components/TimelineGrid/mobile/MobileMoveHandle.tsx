@@ -9,7 +9,7 @@ type MobileMoveHandleProps = {
 
 /**
  * Drags the whole frame along the time on a phone, where the frame itself scrolls the grid. It sits
- * across the frame from the folded selection card and goes along with it (see
+ * by the bottom right of the frame and goes along with it (see
  * useMobileSelectionCardPosition); the grid's controller takes its drags (`data-grid-move`).
  */
 export default function MobileMoveHandle({ handleRef }: MobileMoveHandleProps) {

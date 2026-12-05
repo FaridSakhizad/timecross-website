@@ -16,6 +16,8 @@ import { getMobileGridVisibleRect } from './mobileGridSelectionGeometry';
  */
 const SIDE_HANDLE_REACH = 8;
 const MOVE_HANDLE_GAP = 4;
+/** From the bottom of the frame, or of the visible grid when the frame goes on below it, to the move handle's target. */
+const MOVE_HANDLE_BOTTOM_OFFSET = 16;
 
 /**
  * Keeps the selection card over the grid on a phone. Open, it is in the middle of the screen across
@@ -81,14 +83,15 @@ export function useMobileSelectionCardPosition(
       const placement = getCardPlacement(readFrameBox(frame), readView(), card.offsetWidth, card.offsetHeight, side);
 
       applyCardPlacement(card, placement);
-      placeMoveHandle(placement, readFrameBox(frame), readView());
+      placeMoveHandle(readFrameBox(frame), readView());
     };
 
     /**
-     * On the left of the frame, across it from the folded card and level with it, clear of the
-     * frame's side handle. Kept in the view; hidden with the card.
+     * On the right of the frame, clear of its side handle, and at the bottom: of the frame, or of the
+     * visible grid when the frame goes on below it. Across, it keeps by the frame when the grid
+     * scrolls, also out of the view; down, it is kept in the view. Hidden with the card.
      */
-    const placeMoveHandle = (placement: ReturnType<typeof getCardPlacement>, frameBox: CardBox, view: CardBox) => {
+    const placeMoveHandle = (frameBox: CardBox, view: CardBox) => {
       const handle = moveHandleRef?.current;
 
       if (!handle) {
@@ -96,10 +99,11 @@ export function useMobileSelectionCardPosition(
       }
 
       const half = handle.offsetWidth / 2;
-      const center = frameBox.left - SIDE_HANDLE_REACH - MOVE_HANDLE_GAP - half;
+      const centerX = frameBox.right + SIDE_HANDLE_REACH + MOVE_HANDLE_GAP + half;
+      const centerY = Math.min(frameBox.bottom, view.bottom) - MOVE_HANDLE_BOTTOM_OFFSET - half;
 
-      handle.style.left = `${Math.max(view.left + half, Math.min(view.right - half, center))}px`;
-      handle.style.top = `${placement.top + card.offsetHeight / 2}px`;
+      handle.style.left = `${centerX}px`;
+      handle.style.top = `${Math.max(view.top + half, centerY)}px`;
       handle.style.visibility = card.style.visibility;
     };
 

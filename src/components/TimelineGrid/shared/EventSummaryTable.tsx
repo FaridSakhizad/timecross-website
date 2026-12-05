@@ -77,9 +77,8 @@ export function EventSummaryShort({ start, end, browserTimezone }: EventSummaryD
 
   return (
     <>
-      {getEventSummaryRow({ start, end }, '', browserTimezone, options).time}
-      {'  ·  '}
-      {formatEventDuration((end - start) / 60_000, t, { alwaysMinutes: true })}
+      <span className="selectionCard-previewDate">{getEventSummaryRow({ start, end }, '', browserTimezone, options).time}</span>
+      <span  className="selectionCard-previewDuration">{formatEventDuration((end - start) / 60_000, t, { alwaysMinutes: true })}</span>
     </>
   );
 }
