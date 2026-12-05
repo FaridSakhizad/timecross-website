@@ -98,7 +98,8 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
       }
 
       assert.equal(html.includes('widgetHeader-backdrop'), name === 'desktop');
-      assert.equal(html.includes('widgetHeaderControlPlaceholder'), presentation === 'embedded');
+      // Placeholders keep the header's sides even: always on a desktop, in a page on a phone.
+      assert.equal(html.includes('widgetHeaderControlPlaceholder'), name === 'desktop' || presentation === 'embedded');
       assert.equal(html.includes('aria-label="Pan"'), name === 'desktop');
       assert.ok(html.includes(newMeeting));
       // At the bottom, the date button shows the day in the middle of the grid as a date, never "Today".
