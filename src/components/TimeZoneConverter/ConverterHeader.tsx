@@ -30,17 +30,6 @@ export default function ConverterHeader({
   return (
     <div className="citiesHeader timeZoneConverter-header">
       <div className="citiesHeaderStart">
-        {(hasStandaloneControls || syncUrl) && (
-          <Link
-            to={getCanonicalLanguagePath(language)}
-            className="citiesHeaderButton citiesHeaderButton_home"
-            aria-label={t('common.home')}
-            title={t('common.home')}
-          >
-            <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-          </Link>
-        )}
-
         <button
           className={cx('citiesHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
           type="button"

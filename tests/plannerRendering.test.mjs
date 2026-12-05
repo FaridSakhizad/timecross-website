@@ -101,7 +101,8 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
       assert.equal(countHours(html), 72);
 
       if (presentation === 'zen') {
-        assert.ok(html.includes('aria-label="Home"'));
+        // The way home is in the menu, not a button of its own.
+        assert.ok(!html.includes('aria-label="Home"'));
         assert.ok(html.includes('aria-label="Menu"'));
       } else {
         assert.ok(html.includes('aria-label="Open planner"'));

@@ -45,16 +45,6 @@ export default function DesktopToolbar({
         </div>
 
         <div className="widgetHeaderStart">
-          {!embedded && (
-            <Link
-              to={getCanonicalLanguagePath(language)}
-              className="widgetHeaderButton citiesHeaderButton_home"
-              aria-label={t('common.home')}
-            >
-              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-            </Link>
-          )}
-
           <button
             className={cx('widgetHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
             type="button"

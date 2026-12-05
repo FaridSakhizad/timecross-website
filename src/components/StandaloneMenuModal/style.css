@@ -32,6 +32,11 @@
   }
 }
 
+/* The page that is open. */
+.standaloneMenuModal-item.isCurrent {
+  border-color: rgba(var(--accent-color-2), 0.5);
+}
+
 .standaloneMenuModal-item_thanks {
   width: 68%;
   color: rgba(var(--color-danger-1), 1);

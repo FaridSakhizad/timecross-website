@@ -254,16 +254,6 @@ export default function Cities({
     <div className={cx('cities', isEditMode && 'isEditing', ...customClassNameList)}>
       <div className="citiesHeader">
         <div className="citiesHeaderStart">
-          {showHomeButton && (
-            <Link
-              to={getCanonicalLanguagePath(language)}
-              className="citiesHeaderButton citiesHeaderButton_home"
-              aria-label={t('common.home')}
-            >
-              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_home" />
-            </Link>
-          )}
-
           <button
             className={cx('citiesHeaderButton citiesHeaderButton_edit', isEditMode && 'isActive')}
             type="button"
@@ -296,8 +286,6 @@ export default function Cities({
         </div>
 
         <div className="citiesHeaderEnd">
-          <i className="widgetHeaderControlPlaceholder" />
-
           {showStandaloneButton && (
             <Link
               to={getCanonicalLanguagePath(language, PAGES.cities.path)}
