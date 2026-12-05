@@ -98,7 +98,7 @@ test('the server renders a conversion with its zones to choose, the converter fi
   const html = await response.text();
 
   assert.equal(response.status, 200);
-  assert.match(html, /<h1 class="timeDifferenceHero-title">EST to PST converter<\/h1>/);
+  assert.match(html, /<h1[^>]*>EST to PST converter<\/h1>/);
   assert.match(html, /aria-label="From time zone">[\s\S]*?<option value="est" selected="">EST \(US Eastern Time\)<\/option>/);
   assert.match(html, /aria-label="Time in EST" value="09:00"/);
   // A row for every hour of the day.

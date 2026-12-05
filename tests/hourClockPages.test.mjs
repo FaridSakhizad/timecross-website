@@ -86,15 +86,15 @@ test('the server renders a time page with its question, its time in the converte
   const html = await response.text();
 
   assert.equal(response.status, 200);
-  assert.match(html, /<h1 class="hourClockHero-title">17 horas é que horas\? 5 horas da tarde \(5:00 PM\)<\/h1>/);
+  assert.match(html, /<h1[^>]*>17 horas é que horas\? 5 horas da tarde \(5:00 PM\)<\/h1>/);
   assert.match(html, /value="17:00"/);
   assert.match(html, /value="5:00 PM"/);
-  assert.match(html, /class="hourClockTable-row isChosen" id="17"/);
+  assert.match(html, /class="[^"]*\bisChosen\b[^"]*" id="17"/);
   // Its neighbours, and the rows of other times with a page, link to them.
   assert.match(html, /href="\/pt-br\/24-hour-clock\/16"/);
   assert.match(html, /href="\/pt-br\/24-hour-clock\/18"/);
-  assert.match(html, /class="hourClockTable-link" href="\/pt-br\/24-hour-clock\/22"/);
-  assert.ok(!html.includes('class="hourClockTable-link" href="/pt-br/24-hour-clock/17"'));
+  assert.match(html, /href="\/pt-br\/24-hour-clock\/22"/);
+  assert.ok(!html.includes('href="/pt-br/24-hour-clock/17"'));
 
   assert.equal((await render('/pt-br/24-hour-clock/04')).status, 404);
 });

@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { resolveTimelineGridLayout } from '../src/components/TimelineGrid/layout.ts';
 
 // Import boundaries between desktop/, mobile/ and shared/ are enforced by ESLint
-// (no-restricted-imports in eslint.config.js). Markup structure is covered by plannerRendering.test.mjs.
+// (no-restricted-imports in eslint.config.js). What each view offers is covered by plannerRendering.test.mjs.
 
 test('automatic layout follows input capabilities; explicit layout ignores the device', () => {
   assert.equal(resolveTimelineGridLayout('auto', false), 'desktop');

@@ -97,7 +97,7 @@ test('a URL that is not a page gets the 404 page with status 404, without a redi
     assert.match(html, new RegExp(`<html[^>]*lang="${language}"`), path);
     assert.match(html, /<meta name="robots" content="noindex, follow" data-managed-seo="true" \/>/, path);
     assert.doesNotMatch(html, /rel="canonical"/, path);
-    assert.match(html, new RegExp(`<h1 class="notFoundPage-title">${heading}</h1>`), path);
+    assert.match(html, new RegExp(`<h1[^>]*>${heading}</h1>`), path);
   }
 });
 
@@ -105,7 +105,7 @@ test('the 404 page links to the home page and the tools in its language', async 
   const html = await (await request('/ru/no-such-page')).text();
 
   for (const href of ['/ru', '/ru/world-clock', '/ru/meeting-time-planner', '/ru/time-zone-converter']) {
-    assert.match(html, new RegExp(`class="button notFoundPage-link" href="${href}"`), href);
+    assert.match(html, new RegExp(`<a[^>]*href="${href}"`), href);
   }
 });
 
@@ -136,7 +136,7 @@ test('a time difference page is rendered for its pair; the reversed pair redirec
   assert.equal(response.status, 200);
   assert.match(html, /<title>Diferencia horaria entre Madrid y Ciudad de México — TimeCross<\/title>/);
   assert.match(html, /<link rel="canonical" href="https:\/\/timecross\.app\/es\/time-difference\/madrid-mexico-city" data-managed-seo="true" \/>/);
-  assert.match(html, /<h1 class="timeDifferenceHero-title">Diferencia horaria entre Madrid y Ciudad de México<\/h1>/);
+  assert.match(html, /<h1[^>]*>Diferencia horaria entre Madrid y Ciudad de México<\/h1>/);
   assert.match(html, /Madrid va (7|8) horas por delante de Ciudad de México\./);
 
   const reversed = await request('/es/time-difference/mexico-city-madrid?x=1');
@@ -283,7 +283,7 @@ test('the city names over the clocks of a pair page are choices of other cities'
   const html = await (await request('/es/time-difference/madrid-mexico-city')).text();
   const [, firstSelect = ''] = /aria-label="Primera ciudad">([\s\S]*?)<\/select>/.exec(html) ?? [];
 
-  assert.match(html, /<div class="timeDifferenceClocks" role="group" aria-label="Comparar otras ciudades">/);
+  assert.match(html, /role="group" aria-label="Comparar otras ciudades"/);
   assert.match(firstSelect, /<option value="madrid" selected="">Madrid<\/option>/);
   // The other city of the pair is not offered on this side.
   assert.ok(!firstSelect.includes('value="mexicoCity"'));
