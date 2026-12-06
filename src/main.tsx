@@ -4,6 +4,7 @@ import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router';
 
+import { listenForClientErrors, reportClientError } from './analytics';
 import App from './App.tsx';
 import { preloadPageWidgets } from './components/lazyWidgets';
 import { I18nProvider } from './i18n';
@@ -29,6 +30,14 @@ window.addEventListener('vite:preloadError', (event) => {
   window.location.reload();
 });
 
+listenForClientErrors();
+
+/** React's own report of an error it recovered from, sent along with the console's. */
+function onRecoverableError(error: unknown) {
+  console.error(error);
+  reportClientError({ kind: 'recoverable', error });
+}
+
 async function start() {
   const rootElement = document.getElementById('root')!;
   const initialLanguage = getInitialLanguage();
@@ -53,9 +62,9 @@ async function start() {
   );
 
   if (rootElement.hasChildNodes()) {
-    hydrateRoot(rootElement, app);
+    hydrateRoot(rootElement, app, { onRecoverableError });
   } else {
-    createRoot(rootElement).render(app);
+    createRoot(rootElement, { onRecoverableError }).render(app);
   }
 }
 

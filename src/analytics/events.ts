@@ -40,6 +40,20 @@ export type AnalyticsEvents = {
     /** The meeting came from a link and was not edited. */
     fromLink: boolean;
   };
+
+  /**
+   * An error in the browser that nothing caught (see errors.ts): what failed and where in our code,
+   * with addresses cut to their path.
+   */
+  client_error: {
+    kind: ClientErrorKind;
+    name: string;
+    message: string;
+    /** The script it happened in: "/assets/index-abc.js". */
+    source: string;
+    line: number;
+    column: number;
+  };
 };
 
 export type AnalyticsEventName = keyof AnalyticsEvents;
@@ -48,5 +62,11 @@ export type AppStore = 'appStore' | 'googlePlay';
 
 /** Where the button is: the home page's hero, its download section, the call to action on a tool page. */
 export type AppStorePlacement = 'hero' | 'homeDownload' | 'toolCta';
+
+/**
+ * How an error surfaced: thrown and not caught, a promise rejected and not handled, or one React
+ * recovered from (a page that did not match the server's HTML, rendered again in the browser).
+ */
+export type ClientErrorKind = 'error' | 'rejection' | 'recoverable';
 
 export type MeetingSaveMethod = 'googleCalendar' | 'outlook' | 'ics' | 'text' | 'link' | 'share';

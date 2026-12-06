@@ -9,6 +9,7 @@ after(() => hooks.deregister());
 
 const { createUuidV7, getCampaignProperties, getPageProperties, readAnalyticsOptOut } = await import('../src/analytics/analytics.ts');
 const { getAppStoreUrl } = await import('../src/analytics/appStoreLinks.ts');
+const { describeClientError } = await import('../src/analytics/errors.ts');
 const { handleEventsRequest } = await import('../server/events.ts');
 const { APP_STORE_URL, GOOGLE_PLAY_URL } = await import('../src/config.ts');
 
@@ -151,4 +152,25 @@ test('a visit keeps the campaign of the address it opened, and nothing else from
   // Product Hunt adds its own tag to the links it shows.
   assert.deepEqual(getCampaignProperties('?ref=producthunt'), { ref: 'producthunt' });
   assert.deepEqual(getCampaignProperties(''), {});
+});
+
+test('an error in the browser says what failed and where, never the text of a link', () => {
+  const origin = 'https://timecross.app';
+  const error = new TypeError('Cannot read properties of undefined (reading "start") at https://timecross.app/en/grid?e=le42.2&t=Secret+call');
+
+  assert.deepEqual(describeClientError({ kind: 'error', error, source: `${origin}/assets/index-abc.js?v=1`, line: 12, column: 34 }, origin), {
+    kind: 'error',
+    name: 'TypeError',
+    message: 'Cannot read properties of undefined (reading "start") at /en/grid',
+    source: '/assets/index-abc.js',
+    line: 12,
+    column: 34,
+  });
+  // A rejected promise with a plain value.
+  assert.equal(describeClientError({ kind: 'rejection', error: 'timeout' }, origin).message, 'timeout');
+  // Long messages are cut.
+  assert.equal(describeClientError({ kind: 'error', error: new Error('x'.repeat(500)) }, origin).message.length, 200);
+  // Not ours, or nothing to tell.
+  assert.equal(describeClientError({ kind: 'error', message: 'boom', source: 'chrome-extension://abc/content.js' }, origin), null);
+  assert.equal(describeClientError({ kind: 'error', message: 'Script error.' }, origin), null);
 });
