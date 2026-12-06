@@ -38,7 +38,10 @@ export type ClockTime = {
   minute: number;
 };
 
-/** The time the converter starts with: the most searched hour in Search Console. */
+/**
+ * The time the converter's main page is rendered with on the server, the most searched hour in
+ * Search Console; in the browser it switches to the current time.
+ */
 export const INITIAL_CLOCK_INPUT = '16:00';
 
 /** The converter's two fields: "16:00 = 4:00 PM". */

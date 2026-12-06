@@ -147,6 +147,18 @@ function HourClockContent({ pageTime }: { pageTime: HourPageTime | null }) {
     };
   });
 
+  // On the main page, the browser starts from the current time; the server, which does not know it
+  // (and caches one page for everyone), renders INITIAL_CLOCK_INPUT. A page of an hour keeps its hour.
+  const isClient = useSyncExternalStore(subscribe, () => true, () => false);
+  const [isAtCurrentTime, setAtCurrentTime] = useState(false);
+
+  if (isClient && !pageTime && !isAtCurrentTime) {
+    const now = new Date();
+
+    setAtCurrentTime(true);
+    setFields(setClockFieldsTime({ hour: now.getHours() as Hour, minute: now.getMinutes() }, formats));
+  }
+
   const time = getClockFieldsTime(fields);
   const editedText = fields[fields.edited];
 
