@@ -30,6 +30,8 @@ is now, change only what the task needs and leave the owner's uncommitted edits 
   (`npm run check` does all of them plus the Worker types). Fix what you broke; report failures you
   did not cause instead of "fixing" someone else's work in progress.
 - Say what you could not check (a real phone, a browser, the production build).
+- After changing `server/`, restart `npm run dev` completely: the Cloudflare plugin does not always
+  reload the Worker, and the old server code keeps answering. Client code reloads on its own.
 
 ## Code style
 
