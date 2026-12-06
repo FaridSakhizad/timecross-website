@@ -103,7 +103,6 @@ export default function HomePage() {
               store="googlePlay"
               placement="homeDownload"
               className="downloadLink downloadLink_googlePlay"
-              data-coming-soon={t('common.comingSoon')}
               aria-label={t('common.googlePlay')}
             />
           </div>

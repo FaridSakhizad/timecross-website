@@ -87,7 +87,6 @@ export default function Hero() {
             store="googlePlay"
             placement="hero"
             className="heroDownload-button heroDownload-button_googlePlay"
-            data-coming-soon={t('common.comingSoon')}
             target="_blank"
           />
 
