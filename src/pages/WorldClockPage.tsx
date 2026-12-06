@@ -26,7 +26,10 @@ export default function WorldClockPage() {
 
         <section className="section worldClockWidgetSection">
           <ClientOnly>
-            <Cities customClassNames="worldClockCities" showHomeButton={false} />
+            <Cities
+              customClassNames="worldClockCities"
+              showHomeButton={false}
+            />
           </ClientOnly>
         </section>
 

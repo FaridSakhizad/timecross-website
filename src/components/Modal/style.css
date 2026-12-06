@@ -48,23 +48,23 @@
 .appModal-close {
   display: grid;
   place-items: center;
-  width: 34px;
-  height: 34px;
+  width: 30px;
+  height: 30px;
   padding: 0;
   border: 2px solid rgba(var(--accent-color-2), 1);
   border-radius: 50%;
   background: transparent;
   cursor: pointer;
   position: absolute;
-  right: 23px;
-  top: 12px;
+  right: 20px;
+  top: 20px;
 
   &:before,
   &:after {
     content: '';
     display: block;
     grid-area: 1 / 1;
-    width: 16px;
+    width: 14px;
     height: 2px;
     border-radius: 1px;
     background: #fff;

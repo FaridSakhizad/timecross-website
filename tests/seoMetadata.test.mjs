@@ -170,7 +170,7 @@ test('a shared meeting link previews its title, date and hours in every city', a
 
   const untitled = new URL(buildGridEventUrl('https://timecross.app/', cities.slice(2), hours.filter((hour) => hour.rowId === 'bkk'))).search;
 
-  assert.equal(content(getHeadTags('ru', '/ru/meeting-time-planner', untitled), 'og:title'), 'Встреча · ср, 18 ноября');
+  assert.equal(content(getHeadTags('ru', '/ru/meeting-time-planner', untitled), 'og:title'), 'Событие · ср, 18 ноября');
   assert.equal(content(getHeadTags('ru', '/ru/meeting-time-planner', untitled), 'og:description'), 'Bangkok 22:00 – 00:00');
   // A city we translate gets its name in the language, from its geonameId.
   assert.match(content(getHeadTags('ru', '/ru/meeting-time-planner', search), 'og:description'), /^Мадрид 16:00 – 18:00 · Office NY/);
@@ -199,7 +199,7 @@ test("a meeting link's preview speaks its author's language, the page the visito
   const content = (tags, property) => tags.find((tag) => tag.attributes.property === property || tag.attributes.name === property)?.attributes.content;
   const tags = getHeadTags('en', '/en/meeting-time-planner', search);
 
-  assert.equal(content(tags, 'og:title'), 'Встреча · ср, 18 ноября');
+  assert.equal(content(tags, 'og:title'), 'Событие · ср, 18 ноября');
   assert.equal(content(tags, 'og:description'), 'Мадрид 16:00 – 17:00');
   assert.equal(content(tags, 'description'), getSeoMetadata('en', '/meeting-time-planner').description);
   assert.equal(content(tags, 'og:url'), `${SITE_URL}/en/meeting-time-planner${search}`);
@@ -207,7 +207,7 @@ test("a meeting link's preview speaks its author's language, the page the visito
   // A language we do not have: the page's.
   const unknown = search.replace('l=ru', 'l=xx');
 
-  assert.equal(content(getHeadTags('en', '/en/meeting-time-planner', unknown), 'og:title'), 'Meeting · Wed, November 18');
+  assert.equal(content(getHeadTags('en', '/en/meeting-time-planner', unknown), 'og:title'), 'Event · Wed, November 18');
 });
 
 test('an unlisted pair has its page for people, out of the index and the sitemap', async () => {

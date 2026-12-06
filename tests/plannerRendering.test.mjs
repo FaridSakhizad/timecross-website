@@ -22,9 +22,9 @@ const { default: TimelineGrid } = await import('../src/components/TimelineGrid/T
 const { useMobileWidgetLayout } = await import('../src/hooks/useMobileWidgetLayout.ts');
 const { buildGridEventUrl } = await import('../src/components/TimelineGrid/shared/eventUrlState.ts');
 
-const NEW_MEETING = '>Select hours for a meeting</button>';
+const NEW_MEETING = '>Select hours for an event</button>';
 // A phone's footer shares its width with the date button.
-const MOBILE_NEW_MEETING = '>Meeting hours</button>';
+const MOBILE_NEW_MEETING = '>Event hours</button>';
 
 const props = {
   colorMode: 'day',
@@ -137,16 +137,16 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
     assert.equal(count(html, /data-grid-resize=/g), 0);
     assert.ok(!html.includes('data-grid-move'));
     // Editing in place of clearing; no new meeting while this one is shown.
-    assert.ok(html.includes('aria-label="Edit meeting"'));
+    assert.ok(html.includes('aria-label="Edit event"'));
     assert.ok(!html.includes('aria-label="Clear selection"'));
     assert.ok(!html.includes(newMeeting));
     // Its card opens also on a phone, with its title and its hours as they came.
-    assert.match(html, />Meeting</);
+    assert.match(html, />Event</);
     assert.match(html, />New York<[\s\S]*?>08:00 – 11:00/);
 
     if (name === 'mobile') {
       // Already made, the meeting is saved rather than created, in a dialog.
-      assert.match(html, /aria-haspopup="dialog"[^>]*>[\s\S]*?Save meeting…/);
+      assert.match(html, /aria-haspopup="dialog"[^>]*>[\s\S]*?Save event…/);
     }
 
     if (name === 'desktop') {

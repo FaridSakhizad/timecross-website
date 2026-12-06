@@ -286,6 +286,8 @@ export default function Cities({
         </div>
 
         <div className="citiesHeaderEnd">
+          <i className="widgetHeaderControlPlaceholder" />
+
           {showStandaloneButton && (
             <Link
               to={getCanonicalLanguagePath(language, PAGES.cities.path)}
@@ -297,17 +299,14 @@ export default function Cities({
           )}
 
           {showHomeButton && (
-            <>
-              <i className="widgetHeaderControlPlaceholder" />
-              <button
-                className="citiesHeaderButton citiesHeaderButton_menu"
-                type="button"
-                aria-label={t('common.menu')}
-                onClick={() => setIsMenuModalOpen(true)}
-              >
-                <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
-              </button>
-            </>
+            <button
+              className="citiesHeaderButton citiesHeaderButton_menu"
+              type="button"
+              aria-label={t('common.menu')}
+              onClick={() => setIsMenuModalOpen(true)}
+            >
+              <i className="citiesHeaderButton-icon citiesHeaderButton-icon_menu" />
+            </button>
           )}
         </div>
       </div>
