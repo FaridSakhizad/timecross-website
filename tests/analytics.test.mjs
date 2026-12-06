@@ -7,7 +7,7 @@ const hooks = registerSourceLoader();
 
 after(() => hooks.deregister());
 
-const { createUuidV7, getPageProperties, readAnalyticsOptOut } = await import('../src/analytics/analytics.ts');
+const { createUuidV7, getCampaignProperties, getPageProperties, readAnalyticsOptOut } = await import('../src/analytics/analytics.ts');
 const { getAppStoreUrl } = await import('../src/analytics/appStoreLinks.ts');
 const { handleEventsRequest } = await import('../server/events.ts');
 const { APP_STORE_URL, GOOGLE_PLAY_URL } = await import('../src/config.ts');
@@ -140,4 +140,15 @@ test('"?analytics=off" switches this browser off for good, "?analytics=on" back 
 
   assert.equal(readAnalyticsOptOut('?analytics=off', blocked), true);
   assert.equal(readAnalyticsOptOut('', blocked), false);
+});
+
+test('a visit keeps the campaign of the address it opened, and nothing else from the query', () => {
+  assert.deepEqual(getCampaignProperties('?utm_source=reddit&utm_medium=post&utm_campaign=launch&e=abc&t=Secret'), {
+    utm_source: 'reddit',
+    utm_medium: 'post',
+    utm_campaign: 'launch',
+  });
+  // Product Hunt adds its own tag to the links it shows.
+  assert.deepEqual(getCampaignProperties('?ref=producthunt'), { ref: 'producthunt' });
+  assert.deepEqual(getCampaignProperties(''), {});
 });

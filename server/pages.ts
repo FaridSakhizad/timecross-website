@@ -81,9 +81,10 @@ function getRedirectResponse(request: Request, url: URL) {
     return redirectTo(url, getCanonicalLanguagePath(routeLanguage ?? 'en', pagePath));
   }
 
-  // A link to a meeting: the planner in the visitor's language, or in the link's own if it has one.
+  // A link to an event: the zen planner, with only the grid and the event's card, in the visitor's
+  // language, or in the link's own if it has one.
   if (pagePath === MEETING_LINK_PATH) {
-    return redirectTo(url, getCanonicalLanguagePath(routeLanguage ?? getPreferredLanguage(request), PAGES.meetingTimePlanner.path));
+    return redirectTo(url, getCanonicalLanguagePath(routeLanguage ?? getPreferredLanguage(request), PAGES.grid.path));
   }
 
   // A page that moved for good: a reversed city pair.

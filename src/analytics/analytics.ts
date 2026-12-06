@@ -10,7 +10,11 @@ import type { AnalyticsEventName, AnalyticsEvents } from './events.ts';
  * known by an id that lives in memory; the events build no profile of a person.
  */
 
-const UTM_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term'] as const;
+/**
+ * The campaign a visit came with, from the address it opened: the UTM tags, and "ref", which some
+ * sites add to their links by themselves (Product Hunt: "?ref=producthunt").
+ */
+const CAMPAIGN_PARAMS = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'ref'] as const;
 const OPT_OUT_STORAGE_KEY = 'timecross:analytics';
 const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
 
@@ -51,14 +55,12 @@ function getReferringDomain(referrer: string) {
   }
 }
 
-function startVisit(location: Location, referrer: string): Visit {
-  const params = new URLSearchParams(location.search);
-  const properties: Record<string, string> = {
-    $referrer: referrer || '$direct',
-    $referring_domain: referrer ? getReferringDomain(referrer) : '$direct',
-  };
+/** The campaign tags in an address's query: { utm_source: "reddit", ref: "producthunt" }. */
+export function getCampaignProperties(search: string) {
+  const params = new URLSearchParams(search);
+  const properties: Record<string, string> = {};
 
-  for (const name of UTM_PARAMS) {
+  for (const name of CAMPAIGN_PARAMS) {
     const value = params.get(name);
 
     if (value) {
@@ -66,9 +68,17 @@ function startVisit(location: Location, referrer: string): Visit {
     }
   }
 
+  return properties;
+}
+
+function startVisit(location: Location, referrer: string): Visit {
   return {
     id: createUuidV7(),
-    properties,
+    properties: {
+      $referrer: referrer || '$direct',
+      $referring_domain: referrer ? getReferringDomain(referrer) : '$direct',
+      ...getCampaignProperties(location.search),
+    },
   };
 }
 

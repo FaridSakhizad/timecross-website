@@ -162,9 +162,10 @@ test('a shared meeting link previews its title, date and hours in every city', a
     assert.equal(content(tags, 'og:title'), 'Weekly sync · mié, 18 de noviembre');
     assert.equal(content(tags, 'og:description'), 'Madrid 16:00 – 18:00 · Office NY 10:00 – 12:00 · Bangkok 22:00 – 00:00');
     assert.equal(content(tags, 'twitter:title'), content(tags, 'og:title'));
-    assert.equal(content(tags, 'og:url'), `${SITE_URL}/es/meeting-time-planner${search}`);
-    // Its own canonical page (Telegram previews that one), kept out of the index.
-    assert.equal(findTags(tags, 'link', 'rel', 'canonical')[0].attributes.href, `${SITE_URL}/es/meeting-time-planner${search}`);
+    // The page it was opened on, with the event; its own canonical page (Telegram previews that one),
+    // kept out of the index.
+    assert.equal(content(tags, 'og:url'), `${SITE_URL}${pathname}${search}`);
+    assert.equal(findTags(tags, 'link', 'rel', 'canonical')[0].attributes.href, `${SITE_URL}${pathname}${search}`);
     assert.equal(content(tags, 'robots'), 'noindex, follow');
   }
 

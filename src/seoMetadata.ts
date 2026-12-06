@@ -437,8 +437,11 @@ export function getHeadTags(language: AppLanguage, pathname: string, search = ''
     ...getSeoMetadata(language, pagePath),
     ...(preview && { ogTitle: preview.title, ogDescription: preview.description }),
   };
-  // The preview's own URL: some apps share og:url, which must keep the meeting.
-  const ogUrl = preview ? `${metadata.canonicalUrl}${getEventParams(search, '')}` : metadata.canonicalUrl;
+  // The preview's own URL, on the page it was opened on (the zen planner for a link): some apps share
+  // og:url, which must keep the event.
+  const ogUrl = preview
+    ? `${getAbsoluteUrl(getCanonicalLanguagePath(language, pagePath))}${getEventParams(search, '')}`
+    : metadata.canonicalUrl;
   // A meeting is a page of its own for link previews, not for search engines: Telegram builds the
   // preview from the canonical page, so it points to itself, and it stays out of the index.
   const canonicalUrl = preview ? ogUrl : metadata.canonicalUrl;
