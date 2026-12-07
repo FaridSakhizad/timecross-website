@@ -7,9 +7,9 @@ import {
   getLanguageFromAcceptLanguage,
   getLanguageFromUrlSegment,
   getLanguageMenuItems,
-  getMenuLanguage,
   getPortugueseVariant,
 } from '../src/i18n/languageRouting.ts';
+import { APP_LANGUAGES } from '../src/settings.ts';
 
 test('falls back to English without a header', () => {
   assert.equal(getLanguageFromAcceptLanguage(null), 'en');
@@ -52,22 +52,24 @@ test('pt-br URLs map to Brazilian Portuguese and back', () => {
   assert.equal(getLanguageFromUrlSegment('pt-br'), 'pt-BR');
   assert.equal(getLanguageFromUrlSegment('pt-BR'), 'pt-BR');
   assert.equal(getCanonicalLanguagePath('pt-BR', '/grid'), '/pt-br/grid');
-  assert.equal(getMenuLanguage('pt-BR'), 'pt');
-  assert.ok(!MENU_LANGUAGES.includes('pt-BR'));
 });
 
-test('in Portuguese, the menu offers the other variant in place of Portuguese', () => {
+test('the menu offers both Portuguese variants, each named with its country', () => {
   const items = (language) => getLanguageMenuItems(language).map((item) => `${item.language}:${item.labelKey}`);
 
-  assert.deepEqual(items('pt'), [
+  assert.deepEqual(items('de'), [
     'en:languages.en',
     'fr:languages.fr',
     'uk:languages.uk',
     'ru:languages.ru',
     'es:languages.es',
     'pt-BR:languages.ptBR',
-    'de:languages.de',
+    'pt:languages.ptPT',
   ]);
+  // The current language is not offered; the other variant is.
+  assert.ok(!items('pt').some((item) => item.startsWith('pt:')));
+  assert.ok(items('pt').includes('pt-BR:languages.ptBR'));
   assert.ok(items('pt-BR').includes('pt:languages.ptPT'));
-  assert.equal(items('de').filter((item) => item.endsWith('languages.pt')).length, 1);
+  // A new language is in the menus too.
+  assert.deepEqual([...MENU_LANGUAGES].sort(), [...APP_LANGUAGES].sort());
 });

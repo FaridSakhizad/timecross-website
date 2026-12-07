@@ -1,5 +1,5 @@
 import { getPageIdByPath } from '../routes.ts';
-import { APP_LANGUAGES, type AppLanguage } from '../settings.ts';
+import type { AppLanguage } from '../settings.ts';
 import { getBrowserTimezone } from '../utils/time.ts';
 
 import type { TranslationKey } from './dictionaries.ts';
@@ -44,8 +44,8 @@ const EUROPEAN_PORTUGUESE_TIME_ZONES = new Set([
   'Portugal',
 ]);
 
-/** Languages offered in the language menus: Portuguese is one item, see getLanguageMenuItems. */
-export const MENU_LANGUAGES = APP_LANGUAGES.filter((language) => language !== 'pt-BR');
+/** Every language, in the order of the language menus: both Portuguese variants, Brazilian first. */
+export const MENU_LANGUAGES: readonly AppLanguage[] = ['en', 'fr', 'uk', 'ru', 'es', 'pt-BR', 'pt', 'de'];
 
 function normalizeLanguageCode(value: string) {
   return value.toLowerCase().split('-')[0];
@@ -103,11 +103,6 @@ export function getBrowserLanguage(): AppLanguage {
   return 'en';
 }
 
-/** The menu item of a language: both Portuguese variants are "pt". */
-export function getMenuLanguage(language: AppLanguage): AppLanguage {
-  return language === 'pt-BR' ? 'pt' : language;
-}
-
 /** Translation key of a language's own name; the Portuguese variants are named with their country. */
 export function getLanguageLabelKey(language: AppLanguage): TranslationKey {
   if (language === 'pt') {
@@ -124,26 +119,13 @@ export type LanguageMenuItem = {
 };
 
 /**
- * Items of a language menu for the current language. "Português" opens the variant that suits the
- * browser; in Portuguese, its place is taken by the other variant, named with its country.
+ * Items of a language menu: every language but the current one. The two Portuguese variants are
+ * items of their own, named with their country.
  */
 export function getLanguageMenuItems(currentLanguage: AppLanguage): LanguageMenuItem[] {
-  return MENU_LANGUAGES.flatMap((language): LanguageMenuItem[] => {
-    if (language === 'pt' && getMenuLanguage(currentLanguage) === 'pt') {
-      return currentLanguage === 'pt'
-        ? [{ language: 'pt-BR', labelKey: getLanguageLabelKey('pt-BR') }]
-        : [{ language: 'pt', labelKey: getLanguageLabelKey('pt') }];
-    }
-
-    if (language === currentLanguage) {
-      return [];
-    }
-
-    return [{
-      language: language === 'pt' ? getBrowserPortugueseVariant() : language,
-      labelKey: `languages.${language}`,
-    }];
-  });
+  return MENU_LANGUAGES
+    .filter((language) => language !== currentLanguage)
+    .map((language) => ({ language, labelKey: getLanguageLabelKey(language) }));
 }
 
 export function getLanguageFromUrlSegment(segment: string | undefined) {

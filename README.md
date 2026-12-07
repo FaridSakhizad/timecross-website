@@ -106,9 +106,9 @@ variants, `pt-PT` and `pt-BR` for spellings of one variant, `de` for German.
 ## Portuguese
 
 There are two Portuguese interfaces: European (`pt`, `/pt/`, `locales/pt.json`) and Brazilian (`pt-BR`, `/pt-br/`,
-`locales/pt-BR.json`). Menus show one "Português"; Brazilian is the default, European opens when the browser has a
-non-Brazilian regional Portuguese locale (`pt-PT`, `pt-AO`...), or no regional Portuguese locale and the time zone of
-Portugal or a Portuguese-speaking country outside Brazil (`getPortugueseVariant` in `src/i18n/languageRouting.ts`). The
-server picks the version from `Accept-Language` the same way, without the time zone. In Portuguese, the menu offers the
-other variant: "Português (Portugal)" or "Português (Brasil)".
+`locales/pt-BR.json`). Menus list both: "Português (BR)" and "Português (PT)". On a first visit, Brazilian is the
+default; European opens when the browser has a non-Brazilian regional Portuguese locale (`pt-PT`, `pt-AO`...), or no
+regional Portuguese locale and the time zone of Portugal or a Portuguese-speaking country outside Brazil
+(`getPortugueseVariant` in `src/i18n/languageRouting.ts`). The server picks the version from `Accept-Language` the same
+way, without the time zone.
 Keep the two locale files in sync when texts change.

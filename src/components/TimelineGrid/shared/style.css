@@ -582,6 +582,7 @@
 
   .timelineGrid-hourCurrentTime {
     font-size: 11px;
+    line-height: 1.1;
   }
 
   .timelineGrid-cells {
@@ -623,8 +624,9 @@
   .timelineGrid-cell_date {
     &.timelineGrid-cell_current {
       .timelineGrid-cellCurrentTime {
-        font-size: 10px;
+        font-size: 9px;
         line-height: 1.1;
+        gap: 0;
       }
     }
   }
