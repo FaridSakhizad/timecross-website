@@ -1,4 +1,4 @@
-import { CITIES, getCityIdByGeonameId, type CityId } from '../../../cities.ts';
+import { CITIES, getCityFallbackName, getCityIdByGeonameId, type CityId } from '../../../cities.ts';
 import type { AppLanguage, StoredCity } from '../../../settings';
 import { getAbstractTimezoneOffsetMinutes } from '../../../utils/abstractTimezone.ts';
 
@@ -174,13 +174,6 @@ function decodeCompactValue(value: string) {
 
 function isOurCityId(value: string): value is CityId {
   return Object.hasOwn(CITIES, value);
-}
-
-/** "london" → "London": the name a city of ours has until its translated name is loaded. */
-function getCityFallbackName(id: CityId) {
-  return id
-    .replace(/[A-Z]/g, (letter) => ` ${letter}`)
-    .replace(/^./, (letter) => letter.toUpperCase());
 }
 
 function readCompactCity(value: string): SharedCityEntry | null {

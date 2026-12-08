@@ -585,6 +585,10 @@
     line-height: 1.1;
   }
 
+  .timelineGrid-hour_withTime {
+    border-radius: 5px;
+  }
+
   .timelineGrid-cells {
     padding: 0;
   }
@@ -623,8 +627,11 @@
 
   .timelineGrid-cell_date {
     &.timelineGrid-cell_current {
+      width: calc(var(--timeline-grid-cell-size) + 8px);
+      margin-inline: -4px;
+
       .timelineGrid-cellCurrentTime {
-        font-size: 9px;
+        font-size: 10px;
         line-height: 1.1;
         gap: 0;
       }

@@ -154,3 +154,31 @@ test('the planner pan is on by default', () => {
 
   assert.equal(settings.getSettings().isPlannerPanEnabled, true);
 });
+
+test('a first visit starts from the visitor\'s own city', () => {
+  const defaults = [
+    city('london', { cityId: '2643743', timezone: 'Europe/London' }),
+    city('tokyo', { cityId: '1850147', timezone: 'Asia/Tokyo' }),
+  ];
+  const ids = (cities) => cities.map((item) => item.id);
+
+  // One of our cities, named in every language.
+  assert.deepEqual(settings.getLocalCity('Europe/Moscow'), {
+    id: 'local-moscow',
+    cityId: '524901',
+    customName: '',
+    city: 'Moscow',
+    timezone: 'Europe/Moscow',
+  });
+  assert.deepEqual(ids(settings.getFirstVisitCities(defaults, 'Europe/Moscow')), ['local-moscow', 'london', 'tokyo']);
+  // Already in the list: it moves up, once.
+  assert.deepEqual(ids(settings.getFirstVisitCities(defaults, 'Asia/Tokyo')), ['tokyo', 'london']);
+  // Another city: the one in the zone's name, also under an old name of the zone.
+  assert.equal(settings.getLocalCity('Europe/Warsaw').city, 'Warsaw');
+  assert.equal(settings.getLocalCity('America/Port_of_Spain').city, 'Port of Spain');
+  assert.equal(settings.getLocalCity('Asia/Calcutta').cityId, '1275339');
+  // No city, or no time zone: the defaults as they are.
+  assert.equal(settings.getLocalCity('UTC'), null);
+  assert.equal(settings.getLocalCity('Etc/GMT+3'), null);
+  assert.equal(settings.getFirstVisitCities(defaults, null), defaults);
+});

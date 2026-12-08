@@ -54,6 +54,13 @@ export const CITIES = {
   perth: { timezone: 'Australia/Perth', geonameId: '2063523' },
 } as const satisfies Record<CityId, City>;
 
+/** "newYork" → "New York": the name a city of ours has until its translated name is loaded. */
+export function getCityFallbackName(id: CityId) {
+  return id
+    .replace(/[A-Z]/g, (letter) => ` ${letter}`)
+    .replace(/^./, (letter) => letter.toUpperCase());
+}
+
 /** The city in URLs: "newYork" → "new-york". */
 export function getCitySlug(id: CityId) {
   return id.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);

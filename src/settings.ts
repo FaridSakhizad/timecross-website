@@ -1,3 +1,5 @@
+import { CITIES, getCityFallbackName, getCitySlug, type CityId } from './cities.ts';
+
 /** 'pt' is European Portuguese, 'pt-BR' Brazilian; menus show them as one language (see languageRouting). */
 export const APP_LANGUAGES = ['en', 'fr', 'uk', 'ru', 'es', 'pt', 'pt-BR', 'de'] as const;
 
@@ -129,6 +131,75 @@ export const MARKETING_DEFAULT_SELECTED_CITIES: PresetCity[] = [
   },
 ];
 
+/** Old names of time zones that some browsers still report, by their current ones. */
+const TIME_ZONE_ALIASES: Record<string, string> = {
+  'Asia/Calcutta': 'Asia/Kolkata',
+  'Asia/Katmandu': 'Asia/Kathmandu',
+  'Asia/Rangoon': 'Asia/Yangon',
+  'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+  'Europe/Kiev': 'Europe/Kyiv',
+};
+
+/**
+ * The visitor's own city, by the browser's time zone: one of our cities in that zone (named in every
+ * language), or else the city in the zone's name ("Europe/Warsaw" → "Warsaw"). Null for a zone
+ * without a city ("UTC", "Etc/GMT+3").
+ */
+export function getLocalCity(timezone: string): StoredCity | null {
+  const zone = TIME_ZONE_ALIASES[timezone] ?? timezone;
+  const knownId = (Object.keys(CITIES) as CityId[]).find((id) => CITIES[id].timezone === zone);
+
+  if (knownId) {
+    return {
+      // Its own id, never one of the built-in list's (a hidden preset city may be the same place).
+      id: `local-${getCitySlug(knownId)}`,
+      cityId: CITIES[knownId].geonameId,
+      customName: '',
+      city: getCityFallbackName(knownId),
+      timezone: zone,
+    };
+  }
+
+  const name = zone.split('/').at(-1)?.replace(/_/g, ' ');
+
+  if (!zone.includes('/') || zone.startsWith('Etc/') || !name) {
+    return null;
+  }
+
+  return {
+    id: `local-${zone}`,
+    customName: '',
+    city: name,
+    timezone: zone,
+  };
+}
+
+/**
+ * The list of a first visit: the visitor's own city first, so the page starts from their time. A city
+ * of the list in the same place moves up instead of being added twice.
+ */
+export function getFirstVisitCities(cities: StoredCity[], timezone: string | null): StoredCity[] {
+  const local = timezone ? getLocalCity(timezone) : null;
+
+  if (!local) {
+    return cities;
+  }
+
+  const existing = cities.find((city) => (local.cityId ? city.cityId === local.cityId : city.timezone === local.timezone));
+
+  return existing
+    ? [existing, ...cities.filter((city) => city !== existing)]
+    : [local, ...cities];
+}
+
+function getBrowserTimezone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone;
+  } catch {
+    return null;
+  }
+}
+
 /** Drops everything but the stored fields (older versions also stored computed values). */
 export function toStoredCity(city: StoredCity): StoredCity {
   return {
@@ -253,9 +324,10 @@ function orderCities(cities: StoredCity[], cityOrder: string[]) {
 }
 
 function normalizeSelectedCities(settings: StoredSettingsData | null): StoredCity[] {
+  // Nothing stored: a first visit (the server, which does not know the visitor, renders the defaults).
   const cities: PresetCity[] = isStoredCityArray(settings?.selectedCities)
     ? settings.selectedCities
-    : DEFAULT_SELECTED_CITIES;
+    : getFirstVisitCities(DEFAULT_SELECTED_CITIES, typeof window === 'undefined' ? null : getBrowserTimezone());
   const cityOrder = isStringArray(settings?.cityOrder)
     ? settings.cityOrder
     : getLegacyCityOrder();

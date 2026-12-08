@@ -19,7 +19,7 @@ const { default: Desktop } = await import('../src/components/TimelineGrid/deskto
 const { default: Mobile } = await import('../src/components/TimelineGrid/mobile/MobileGrid.tsx');
 const { default: TimelineGridSession } = await import('../src/components/TimelineGrid/shared/TimelineGridSession.tsx');
 const { default: TimelineGrid } = await import('../src/components/TimelineGrid/TimelineGrid.tsx');
-const { useMobileWidgetLayout } = await import('../src/hooks/useMobileWidgetLayout.ts');
+const { getIsTouchDevice, useMobileWidgetLayout } = await import('../src/hooks/useMobileWidgetLayout.ts');
 const { buildGridEventUrl } = await import('../src/components/TimelineGrid/shared/eventUrlState.ts');
 
 const NEW_MEETING = '>Select hours for an event</button>';
@@ -54,7 +54,7 @@ test('application boundary can force either view without a browser or device det
   assert.ok(render(TimelineGrid, 'zen', '/en/grid', { layout: 'desktop' }).includes(NEW_MEETING));
 });
 
-test('widget layout is correct on the first render and on each subsequent page mount', () => {
+test('the widget layout is the device the page was opened on, kept until a reload', () => {
   const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
 
   function LayoutProbe() {
@@ -62,18 +62,21 @@ test('widget layout is correct on the first render and on each subsequent page m
   }
 
   try {
-    for (const mobile of [true, true, false, false]) {
-      globalThis.window = {
-        matchMedia(query) {
-          assert.equal(query, '(hover: none) and (pointer: coarse)');
-          return { matches: mobile };
-        },
-      };
-      assert.equal(renderToStaticMarkup(React.createElement(LayoutProbe)), `<span>${mobile ? 'mobile' : 'desktop'}</span>`);
-    }
+    let touch = true;
 
-    delete globalThis.window;
+    globalThis.window = {
+      matchMedia(query) {
+        assert.equal(query, '(hover: none) and (pointer: coarse)');
+        return { matches: touch };
+      },
+    };
+    // The server (and the hydration pass) render the pointer layout.
     assert.equal(renderToStaticMarkup(React.createElement(LayoutProbe)), '<span>desktop</span>');
+    // In the browser, the device is read once: a mouse plugged in or the developer tools'
+    // device mode does not change it.
+    assert.equal(getIsTouchDevice(), true);
+    touch = false;
+    assert.equal(getIsTouchDevice(), true);
   } finally {
     if (originalWindow) {
       Object.defineProperty(globalThis, 'window', originalWindow);
