@@ -69,7 +69,8 @@ export function useMeetingDraft({
     .filter((city) => coveredIds.has(city.id))
     .map((city) => ({ id: city.id, name: getCityDisplayName(city), timezone: city.timezone }));
   const participants = selectedCities.filter((city) => participantIds.has(city.id));
-  const eventTitle = title.trim() || t('common.calendarEventTitle');
+  // The same name as an untitled event's card and link preview.
+  const eventTitle = title.trim() || t('sharedEvent.defaultTitle');
   const calendarEvent = buildGridCalendarEvent(meetingSlots, participants, browserTimezone, eventTitle);
   const linkBase = typeof window === 'undefined' ? null : `${window.location.origin}${MEETING_LINK_PATH}`;
   const eventUrl = linkBase && buildGridEventUrl(linkBase, cities, meetingSlots, title, language);

@@ -26,7 +26,6 @@
     "selectMeetingHoursShort": "Terminzeit",
     "resizeSelection": "Auswahlgröße ändern",
     "moveSelection": "Auswahl verschieben",
-    "calendarEventTitle": "TimeCross-Termin",
     "sitePitch": "Weltweite Zeiten verstehen",
     "sayThanks": "Danke sagen",
     "appStore": "Im App Store laden",
@@ -390,7 +389,7 @@
     "worldClockLink": "Weltuhr"
   },
   "sharedEvent": {
-    "defaultTitle": "Termin",
+    "defaultTitle": "TimeCross-Termin",
     "titleLabel": "Name des Termins",
     "shareButton": "Link teilen",
     "copyLink": "Link kopieren",

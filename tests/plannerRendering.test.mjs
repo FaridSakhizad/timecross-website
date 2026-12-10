@@ -144,7 +144,7 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
     assert.ok(!html.includes('aria-label="Clear selection"'));
     assert.ok(!html.includes(newMeeting));
     // Its card opens also on a phone, with its title and its hours as they came.
-    assert.match(html, />Event</);
+    assert.match(html, />TimeCross Event</);
     assert.match(html, />New York<[\s\S]*?>08:00 – 11:00/);
 
     if (name === 'mobile') {

@@ -26,7 +26,6 @@
     "selectMeetingHoursShort": "Часы для события",
     "resizeSelection": "Изменить границы выделения",
     "moveSelection": "Переместить выделение",
-    "calendarEventTitle": "Событие TimeCross",
     "sitePitch": "Понимайте время по всему миру",
     "sayThanks": "Поблагодарить",
     "appStore": "Загрузить в App Store",
@@ -390,7 +389,7 @@
     "worldClockLink": "Мировые часы"
   },
   "sharedEvent": {
-    "defaultTitle": "Событие",
+    "defaultTitle": "Событие TimeCross",
     "titleLabel": "Название события",
     "shareButton": "Поделиться ссылкой",
     "copyLink": "Скопировать ссылку",

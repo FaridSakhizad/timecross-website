@@ -26,7 +26,6 @@
     "selectMeetingHoursShort": "Horas do evento",
     "resizeSelection": "Redimensionar seleção",
     "moveSelection": "Mover seleção",
-    "calendarEventTitle": "Evento TimeCross",
     "sitePitch": "Entenda o horário no mundo todo",
     "sayThanks": "Agradecer",
     "appStore": "Baixar na App Store",
@@ -390,7 +389,7 @@
     "worldClockLink": "Relógio mundial"
   },
   "sharedEvent": {
-    "defaultTitle": "Evento",
+    "defaultTitle": "Evento TimeCross",
     "titleLabel": "Nome do evento",
     "shareButton": "Compartilhar link",
     "copyLink": "Copiar link",
