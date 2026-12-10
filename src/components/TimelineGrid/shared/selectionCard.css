@@ -236,3 +236,15 @@
   padding: 0;
   width: auto;
 }
+
+/* Under a shared event's actions: where it was made and the way to a planner of one's own. */
+.selectionCard-promo {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.selectionCard-promoLink {
+  font-weight: 700;
+  color: rgb(41 95 204);
+}

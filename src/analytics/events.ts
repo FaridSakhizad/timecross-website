@@ -29,6 +29,9 @@ export type AnalyticsEvents = {
     cities: number;
   };
 
+  /** Whoever got a link left its event for a planner of their own ("Plan your own"). */
+  shared_event_plan_own: Record<string, never>;
+
   /** A meeting from a link was taken into editing. */
   meeting_edit_started: Record<string, never>;
 

@@ -145,6 +145,8 @@ for (const [name, Component] of [['desktop', Desktop], ['mobile', Mobile]]) {
     assert.ok(!html.includes(newMeeting));
     // Its card opens also on a phone, with its title and its hours as they came.
     assert.match(html, />TimeCross Event</);
+    // Whoever got the link learns where it was made, and can plan their own.
+    assert.match(html, /Made with <strong>TimeCross<\/strong> · <a [^>]*href="\/en\/grid"[^>]*>Plan your own →<\/a>/);
     assert.match(html, />New York<[\s\S]*?>08:00 – 11:00/);
 
     if (name === 'mobile') {

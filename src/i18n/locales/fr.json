@@ -393,7 +393,9 @@
     "titleLabel": "Nom de l’événement",
     "shareButton": "Partager le lien",
     "copyLink": "Copier le lien",
-    "linkCopied": "Lien copié"
+    "linkCopied": "Lien copié",
+    "madeWith": "Créé avec TimeCross",
+    "planYourOwn": "Planifier le vôtre →"
   },
   "timeZoneConverter": {
     "title": "Convertisseur de fuseaux horaires pour les villes",

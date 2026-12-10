@@ -1,10 +1,14 @@
 import './selectionCard.css';
 
 import { Check, Link2, Pencil, X } from 'lucide-react';
-import { useEffect, useRef, useState, type Ref } from 'react';
+import { Fragment, useEffect, useRef, useState, type Ref } from 'react';
+import { Link } from 'react-router';
 
-import { FEATURES } from '../../../config';
+import { trackEvent } from '../../../analytics';
+import { FEATURES, SITE_NAME } from '../../../config';
 import { useI18n } from '../../../i18n';
+import { getCanonicalLanguagePath } from '../../../i18n/languageRouting';
+import { PAGES } from '../../../routes';
 import type { StoredCity } from '../../../settings';
 import { cx } from '../../../utils/classNames';
 import { getZonedDateParts } from '../../../utils/time';
@@ -63,7 +67,7 @@ export default function SelectionCard({
   onDateSelect,
   mobile = false,
 }: SelectionCardProps) {
-  const { t } = useI18n();
+  const { language, t } = useI18n();
   const meeting = useMeetingDraft({
     cities,
     hours,
@@ -279,6 +283,27 @@ export default function SelectionCard({
           </button>
         )}
       </div>
+
+      {/* For whoever got the link: where it was made, and the way to a planner of their own. */}
+      {onEdit && (
+        <p className="selectionCard-promo">
+          {/* The site's name in bold, wherever the language puts it. */}
+          {t('sharedEvent.madeWith').split(SITE_NAME).map((part, index) => (
+            <Fragment key={index}>
+              {index > 0 && <strong>{SITE_NAME}</strong>}
+              {part}
+            </Fragment>
+          ))}
+          {' · '}
+          <Link
+            className="selectionCard-promoLink"
+            to={getCanonicalLanguagePath(language, PAGES.grid.path)}
+            onClick={() => trackEvent('shared_event_plan_own', {})}
+          >
+            {t('sharedEvent.planYourOwn')}
+          </Link>
+        </p>
+      )}
 
       {meeting.errorKey && (
         <p

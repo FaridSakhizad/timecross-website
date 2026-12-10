@@ -393,7 +393,9 @@
     "titleLabel": "Event title",
     "shareButton": "Share link",
     "copyLink": "Copy link",
-    "linkCopied": "Link copied"
+    "linkCopied": "Link copied",
+    "madeWith": "Made with TimeCross",
+    "planYourOwn": "Plan your own →"
   },
   "timeZoneConverter": {
     "title": "Time Zone Converter for Cities",

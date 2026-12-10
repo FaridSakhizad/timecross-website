@@ -393,7 +393,9 @@
     "titleLabel": "Назва події",
     "shareButton": "Поділитися посиланням",
     "copyLink": "Скопіювати посилання",
-    "linkCopied": "Посилання скопійовано"
+    "linkCopied": "Посилання скопійовано",
+    "madeWith": "Створено в TimeCross",
+    "planYourOwn": "Спланувати своє →"
   },
   "timeZoneConverter": {
     "title": "Конвертер часових поясів для міст",

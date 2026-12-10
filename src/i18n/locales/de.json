@@ -393,7 +393,9 @@
     "titleLabel": "Name des Termins",
     "shareButton": "Link teilen",
     "copyLink": "Link kopieren",
-    "linkCopied": "Link kopiert"
+    "linkCopied": "Link kopiert",
+    "madeWith": "Erstellt mit TimeCross",
+    "planYourOwn": "Eigenen Termin planen →"
   },
   "timeZoneConverter": {
     "title": "Zeitzonen-Konverter für Städte",
