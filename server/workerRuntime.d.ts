@@ -45,3 +45,17 @@ interface CacheStorage {
 interface Fetcher {
   fetch(request: Request): Promise<Response>;
 }
+
+/** A WebAssembly file imported by the Worker: compiled when the Worker is deployed, not at run time. */
+declare module '*.wasm' {
+  const module: WebAssembly.Module;
+
+  export default module;
+}
+
+/** A ".bin" file imported by the Worker: its bytes as they are. */
+declare module '*.bin' {
+  const data: ArrayBuffer;
+
+  export default data;
+}

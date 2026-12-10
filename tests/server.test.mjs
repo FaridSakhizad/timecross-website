@@ -289,3 +289,17 @@ test('the city names over the clocks of a pair page are choices of other cities'
   assert.ok(!firstSelect.includes('value="mexicoCity"'));
   assert.match(html, /aria-label="Segunda ciudad">[\s\S]*?<option value="mexicoCity" selected="">Ciudad de México<\/option>/);
 });
+
+test('an event link\'s preview picture is a light JPEG of the event, other queries get the site\'s picture', async () => {
+  const query = '?e=le42.2&t=Weekly+sync&l=en&c=london,paris,newYork,dubai,singapore,tokyo,losAngeles';
+  const response = await request(`/og/event.jpg${query}`);
+  const bytes = new Uint8Array(await response.arrayBuffer());
+
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('content-type'), 'image/jpeg');
+  assert.deepEqual([...bytes.slice(0, 3)], [0xff, 0xd8, 0xff]);
+  // WhatsApp shows no preview for a heavy picture.
+  assert.ok(bytes.length < 300_000, `${bytes.length} bytes`);
+
+  assert.equal(location(await request('/og/event.jpg?e=nothing')), `${SITE}/og-image.jpg`);
+});

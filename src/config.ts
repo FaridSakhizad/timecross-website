@@ -1,6 +1,8 @@
 export const SITE_NAME = 'TimeCross';
 export const SITE_URL = 'https://timecross.app';
 export const SEO_IMAGE_PATH = '/og-image.jpg';
+/** A shared event drawn as a link preview, with the event's query (see server/eventImage.ts). */
+export const EVENT_IMAGE_PATH = '/og/event.jpg';
 export const SUPPORT_EMAIL = 'support@timecross.app';
 export const CONTACT_FORM_TO_EMAIL = SUPPORT_EMAIL;
 export const CONTACT_FORM_FROM_EMAIL = 'contact-form@timecross.net';

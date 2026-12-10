@@ -1,7 +1,8 @@
 /**
  * Lets tests import the app's source as Vite does: extensionless relative imports, TSX, JSON,
- * assets (CSS and images become their URL) and `import.meta.env` of a production build. Call it
- * before importing any source module.
+ * assets (CSS and images become their URL), the Worker's `.bin` files (their bytes) and `.wasm`
+ * files (a compiled module, as Cloudflare gives them), and `import.meta.env` of a production build.
+ * Call it before importing any source module.
  */
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { registerHooks } from 'node:module';
@@ -21,6 +22,9 @@ import '@dnd-kit/utilities';
 import 'lucide-react';
 import 'date-fns';
 import 'ics';
+import '@resvg/resvg-wasm';
+import '@jsquash/jpeg/encode.js';
+import '@cf-wasm/satori';
 
 const projectRoot = fileURLToPath(new URL('../../', import.meta.url));
 const sourceRoots = ['src/', 'server/'].map((folder) => `${projectRoot}${folder}`);
@@ -66,6 +70,17 @@ export function registerSourceLoader() {
     load(url, context, nextLoad) {
       const path = url.startsWith('file:') ? fileURLToPath(url) : '';
 
+      // A Worker imports WebAssembly compiled, from its own code or a package's.
+      if (extname(path) === '.wasm') {
+        const bytes = readFileSync(path).toString('base64');
+
+        return {
+          format: 'module',
+          source: `export default new WebAssembly.Module(Buffer.from(${JSON.stringify(bytes)}, 'base64'));`,
+          shortCircuit: true,
+        };
+      }
+
       if (!sourceRoots.some((root) => path.startsWith(root))) {
         return nextLoad(url, context);
       }
@@ -78,6 +93,16 @@ export function registerSourceLoader() {
 
       if (extension === '.json') {
         return { format: 'module', source: `export default ${readFileSync(path, 'utf8')};`, shortCircuit: true };
+      }
+
+      if (extension === '.bin') {
+        const bytes = readFileSync(path).toString('base64');
+
+        return {
+          format: 'module',
+          source: `const bytes = Buffer.from(${JSON.stringify(bytes)}, 'base64');\nexport default bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.length);`,
+          shortCircuit: true,
+        };
       }
 
       if (ASSET_EXTENSIONS.has(extension)) {

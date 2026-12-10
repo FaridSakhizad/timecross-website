@@ -3,6 +3,7 @@ import { formatEventDate, getEventSummaryRow } from './components/TimelineGrid/s
 import { getEventLinkLanguage, getEventParams, readGridEventUrlState } from './components/TimelineGrid/shared/eventUrlState';
 import {
   APP_STORE_URL,
+  EVENT_IMAGE_PATH,
   GOOGLE_PLAY_URL,
   SEO_IMAGE_PATH,
   SITE_NAME,
@@ -380,25 +381,30 @@ function meta(key: 'name' | 'property', value: string, content: string): HeadTag
   };
 }
 
+/** One city's line in an event's summary: "Madrid", "16:00 – 18:00", and "Thu" on another day. */
+export type SharedEventRow = {
+  name: string;
+  time: string;
+  otherDay: string | null;
+};
+
 /**
- * What a link to a shared meeting shows in messengers: "Weekly sync · Wed, November 18" and the
- * hours in every city, on the first city's date. Null for a URL without a meeting.
- * It speaks the language of the link's author, when the link has one: whoever opens the link still
- * gets the page in their own.
+ * A shared event in words, for its link preview and its preview image: "Weekly sync", "Wed,
+ * November 18" and the hours in every city, on the first city's date. Null for a query without an
+ * event. It speaks the language of the link's author, when the link has one: whoever opens the
+ * link still gets the page in their own.
  */
-function getSharedEventPreview(pageLanguage: AppLanguage, pagePath: string, search: string) {
-  const linkLanguage = getEventLinkLanguage(search);
-  const language = isSupportedLanguage(linkLanguage) ? linkLanguage : pageLanguage;
-  const pageId = getPageIdByPath(pagePath);
-  const event = pageId === 'meetingTimePlanner' || pageId === 'grid' ? readGridEventUrlState(search) : null;
+export function getSharedEventSummary(pageLanguage: AppLanguage, search: string) {
+  const event = readGridEventUrlState(search);
   const firstCity = event?.cities[0];
 
   if (!event || !firstCity) {
     return null;
   }
 
+  const linkLanguage = getEventLinkLanguage(search);
+  const language = isSupportedLanguage(linkLanguage) ? linkLanguage : pageLanguage;
   const options = { locale: getIntlLocale(language), timeFormat: '24h' as const, referenceTimezone: firstCity.timezone };
-  const title = event.title || translate(language, 'sharedEvent.defaultTitle');
 
   // The localized names of the other cities are in the browser's city data, not on the server.
   const getName = ({ customName, city, cityId }: StoredCity) => {
@@ -408,12 +414,37 @@ function getSharedEventPreview(pageLanguage: AppLanguage, pagePath: string, sear
   };
 
   return {
+    language,
+    title: event.title || translate(language, 'sharedEvent.defaultTitle'),
     // The month in full: a preview has the room the planner's card has not.
-    title: `${title} · ${formatEventDate(event, options, 'long')}`,
-    description: event.cities
-      .map((city) => getEventSummaryRow(event, getName(city), city.timezone, options))
+    date: formatEventDate(event, options, 'long'),
+    rows: event.cities.map((city): SharedEventRow => {
+      const { time, otherDay } = getEventSummaryRow(event, getName(city), city.timezone, options);
+
+      return { name: getName(city), time, otherDay };
+    }),
+  };
+}
+
+/**
+ * What a link to a shared event shows in messengers: "Weekly sync · Wed, November 18", the hours in
+ * every city, and the event drawn as a picture (see server/eventImage.ts). Null for a URL without
+ * an event.
+ */
+function getSharedEventPreview(pageLanguage: AppLanguage, pagePath: string, search: string) {
+  const pageId = getPageIdByPath(pagePath);
+  const summary = pageId === 'meetingTimePlanner' || pageId === 'grid' ? getSharedEventSummary(pageLanguage, search) : null;
+
+  if (!summary) {
+    return null;
+  }
+
+  return {
+    title: `${summary.title} · ${summary.date}`,
+    description: summary.rows
       .map(({ name, time, otherDay }) => `${name} ${time}${otherDay ? ` (${otherDay})` : ''}`)
       .join(' · '),
+    imageUrl: getAbsoluteUrl(`${EVENT_IMAGE_PATH}${getEventParams(search, '')}`),
   };
 }
 
@@ -435,7 +466,7 @@ export function getHeadTags(language: AppLanguage, pathname: string, search = ''
   const preview = getSharedEventPreview(language, pagePath, search);
   const metadata = {
     ...getSeoMetadata(language, pagePath),
-    ...(preview && { ogTitle: preview.title, ogDescription: preview.description }),
+    ...(preview && { ogTitle: preview.title, ogDescription: preview.description, imageUrl: preview.imageUrl }),
   };
   // The preview's own URL, on the page it was opened on (the zen planner for a link): some apps share
   // og:url, which must keep the event.

@@ -167,6 +167,9 @@ test('a shared meeting link previews its title, date and hours in every city', a
     assert.equal(content(tags, 'og:url'), `${SITE_URL}${pathname}${search}`);
     assert.equal(findTags(tags, 'link', 'rel', 'canonical')[0].attributes.href, `${SITE_URL}${pathname}${search}`);
     assert.equal(content(tags, 'robots'), 'noindex, follow');
+    // The event drawn, from its own query.
+    assert.equal(content(tags, 'og:image'), `${SITE_URL}/og/event.jpg${search}`);
+    assert.equal(content(tags, 'twitter:image'), content(tags, 'og:image'));
   }
 
   const untitled = new URL(buildGridEventUrl('https://timecross.app/', cities.slice(2), hours.filter((hour) => hour.rowId === 'bkk'))).search;

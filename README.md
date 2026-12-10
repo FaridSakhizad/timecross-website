@@ -77,6 +77,8 @@ Releases are git tags with the version from `package.json`: `git tag v0.9.0 && g
 - `src/utils/time.ts` — all timezone and date math (offsets, DST, day shifts). Do not re-implement these helpers in components.
 - `src/i18n/` — translations (`locales/*.json`, English is the reference) and language routing.
 - `server/` — Worker: SSR, SEO tags, language redirects and the `/api/contact` endpoint.
+- `server/eventImage.ts` — a shared event's link preview picture (`/og/event.jpg`): Satori, resvg and MozJPEG on
+  WebAssembly, with Inter in `server/fonts/` (cut down with `pyftsubset` to Latin, Greek and Cyrillic).
 
 ## Contact form protection
 
