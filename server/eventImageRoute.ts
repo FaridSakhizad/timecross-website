@@ -57,7 +57,8 @@ export async function handleEventImageRequest(url: URL, ctx?: ExecutionContext) 
     return Response.redirect(new URL(SEO_IMAGE_PATH, url).toString(), 302);
   }
 
-  const cache = typeof caches === 'undefined' || !ctx ? null : caches.default;
+  // Not in a local run: a picture changed in the code must show at once, not from the cache.
+  const cache = import.meta.env.DEV || typeof caches === 'undefined' || !ctx ? null : caches.default;
   const key = getImageCacheKey(url);
   const cached = await cache?.match(key);
 
